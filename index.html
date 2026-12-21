@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听页 · 新概念英语第一册</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #fff;
+  --side: #f5f6f8;
+  --ink: #191b21;
+  --muted: #646975;
+  --line: #e6e8ed;
+  --blue: #0065d4;
+  --tint: #eaf3ff;
+  --track: #eff0f4;
+  --hero: linear-gradient(112deg,#edf6ff 5%,#e0ecff 52%,#e6e2ff);
+  --danger: #b53129;
+  --good: #13714e;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --paper:#191a1e; --side:#111215; --ink:#f5f6fa; --muted:#acb1be;
+    --line:#34363e; --blue:#74b5ff; --tint:#203650; --track:#292b32;
+    --hero:linear-gradient(112deg,#172a40,#1f3654 52%,#363257);
+    --danger:#ff958d; --good:#76ddb1;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+[hidden],article.translating section,#script.hide span,#script.noChinese .chinese,#passage:not(.comparing) span{display:none!important}
+header,nav,.row,button,#displayOptions,#modes{display:flex;align-items:center}
+header{height:64px;padding:0 28px;gap:14px;border-bottom:1px solid var(--line)}
+strong{font-size:21px;display:flex;align-items:center;gap:10px}
+.brand{background:linear-gradient(145deg,#44afff,#2659ed);width:33px;height:33px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:2px}
+.brand i{background:white;border-radius:4px;width:3px;height:9px}
+.brand i:nth-child(even){height:17px}
+.brand i:nth-child(3){height:23px}
+header span{color:var(--muted);border-left:1px solid var(--line);padding-left:14px}
+a{color:var(--blue);text-decoration:none}
+#source{margin-left:auto;font-size:14px}
+input,button,select{font:inherit;color:inherit;background:none;border:0;min-width:0}
+button,select{cursor:pointer;padding:9px 13px;border-radius:12px;justify-content:center;gap:10px;font-weight:500}
+button:hover,select:hover{background:var(--track)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+main{display:grid;grid-template-columns:clamp(270px,24vw,340px) minmax(0,1fr);height:calc(100dvh - 64px)}
+aside,article{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{padding:26px 14px 0;background:var(--side);border-right:1px solid var(--line)}
+article{width:100%;max-width:1140px;margin:auto;height:100%;padding:clamp(18px,3vw,42px) clamp(22px,4vw,62px) 14px}
+.row{justify-content:space-between;gap:10px;flex-wrap:wrap}
+aside .row{padding:0 10px}
+h2{margin:0;font-size:19px;letter-spacing:-.4px}
+small,time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#search{background:var(--paper);border:1px solid var(--line);padding:10px 14px;border-radius:12px;margin:17px 6px}
+#catalog,#script,#translation,#practice,#grammar{overflow:auto;scrollbar-width:thin;min-height:0;overscroll-behavior:contain}
+#catalog button,#script button{width:100%;justify-content:flex-start;text-align:left;min-height:48px;padding:12px}
+#catalog span{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#catalog small{width:48px}
+#catalog .active,#play,#check,#compare,#submitGrammar,#finishGrammar,#grammarStart,#loop[aria-pressed=true]{background:#0669dc;color:white}
+#catalog .active :is(small,time){color:#fff}
+section{isolation:isolate;position:relative;overflow:hidden;flex:none;border-radius:26px;background:var(--hero);padding:14px 24px 12px}
+#number{font-size:13px;color:var(--blue);letter-spacing:1.3px;font-weight:650}
+h1{font-size:clamp(23px,2.1vw,30px);line-height:1.1;letter-spacing:-.04em;margin:4px 0 5px;max-width:90%;overflow-wrap:anywhere}
+.wave{position:absolute;right:0;top:0;height:70px;width:32%;display:flex;gap:1.2%;align-items:center;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.wave i{flex:1;border-radius:20px;background:linear-gradient(#7864ef,#249bfd);opacity:.55}
+#seek{display:block;width:100%;margin:0;accent-color:#0669dc;cursor:pointer;height:18px}
+section time{color:var(--ink)}
+nav{display:grid;grid-template-columns:1fr auto 1fr;margin-top:0}
+nav div{display:flex;align-items:center;gap:14px}
+nav button,select{min-height:44px;min-width:44px;font-size:14px}
+select,#loop{background:var(--paper);border-radius:24px;justify-self:start;padding:8px 14px}
+#loop{justify-self:end}
+#prev,#next,#play{font-size:0;padding:0}
+#play{width:44px;height:44px;border-radius:50%;box-shadow:0 5px 14px #0065d42b}
+#prev:before,#next:before,#play:before{content:"";background:currentColor;width:20px;height:18px;clip-path:polygon(0 0,82% 50%,82% 0,100% 0,100% 100%,82% 100%,82% 50%,0 100%)}
+#prev:before{transform:rotate(180deg)}
+#play:before{height:22px;clip-path:polygon(10% 0,100% 50%,10% 100%)}
+#play.playing:before{clip-path:polygon(7% 0,38% 0,38% 100%,7% 100%,7% 0,62% 0,93% 0,93% 100%,62% 100%,62% 0)}
+#modes{margin:22px 0 10px;padding:4px;border-radius:15px;background:var(--track);flex:none}
+#modes button{flex:1;font-size:14px;white-space:nowrap;padding:9px 3px}
+#modes .active{background:var(--paper);box-shadow:0 1px 5px #0002;font-weight:650}
+.translating #modes{margin-top:0}
+#displayOptions{justify-content:flex-end;color:var(--blue);font-size:14px;padding-bottom:6px}
+#displayOptions:before{content:"课文";margin-right:auto;font-weight:650;font-size:18px;color:var(--ink);padding-left:12px}
+#script button{font-size:20px;line-height:1.5;gap:20px;padding:16px;font-weight:400;border-bottom:1px solid var(--line);border-radius:0}
+#script small{min-width:38px}
+#script button span{flex:3;overflow-wrap:anywhere}
+#script .chinese{flex:2;font-size:16px;color:var(--muted)}
+#script button.active{background:var(--tint);border-radius:14px;color:var(--blue);font-weight:600;border-color:transparent}
+#script .active :is(small,.chinese){color:var(--blue)}
+#practice,#translation{padding:20px 6px}
+#answer{width:100%;padding:15px;border:1px solid var(--line);background:var(--side);font-size:19px;border-radius:14px;margin:18px 0}
+#feedback{color:var(--good);overflow-wrap:anywhere}
+#feedback.error{color:var(--danger)}
+#translation p,#passage span{color:var(--muted)}
+#passage{font-size:20px;line-height:1.65;overflow-wrap:anywhere}
+#passage>div{padding:14px 0;border-bottom:1px solid var(--line)}
+#passage span{display:block;font-size:17px}
+#grammar{overflow:auto;min-height:0;background:var(--paper);border-radius:16px;padding:16px}
+#grammar h3{margin:24px 0 8px;font-size:16px}
+.grammarNote{margin:14px 0;line-height:1.7}
+.grammarNote a{display:block;margin:10px 0}
+.grammarNote img{display:block;width:100%;height:auto;cursor:zoom-in}
+.grammarFigure{display:block;margin:12px 0;max-width:100%;width:fit-content}
+.grammarFigure img{display:block;max-width:100%;max-height:420px;object-fit:contain;cursor:zoom-in}
+.grammarNote p{margin:6px 0}
+.grammarText{font:17px/1.8 -apple-system,"Segoe UI",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+#grammar ol{padding-left:28px}
+#grammar li{padding:8px 0;font:18px/1.8 Georgia,"Microsoft YaHei",serif}
+#grammar input{cursor:text;border-bottom:2px solid var(--muted);padding:3px 6px;max-width:100%;background:var(--side)}
+#grammar input[aria-invalid=true]{border-color:#b74730}
+#grammar output{display:block;color:var(--good);font:14px/1.6 sans-serif}
+#grammar .unanswered{color:var(--muted);white-space:pre-line;overflow-wrap:anywhere}
+#grammar .wrong{color:var(--danger)}
+#grammarBar{position:sticky;top:-16px;z-index:1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line)}
+#submitGrammar{margin-left:auto;background:#0669dc;color:white}
+#recordLink a{color:var(--blue);text-decoration:underline}
+#grammarProgress{background:var(--paper);padding:8px 0;color:var(--blue)}
+#finishGrammar{background:#0669dc;color:white}
+#grammarStart{background:#0669dc;color:white;justify-content:center;padding:12px}
+#grammarStart[hidden]{display:none}
+
+#menu{order:-1;color:var(--blue);min-height:44px;font-size:14px;padding:8px;gap:7px}
+#menu:before{content:"";width:18px;height:14px;border:1.6px solid currentColor;border-radius:4px;background:linear-gradient(to right,transparent 5px,currentColor 5px 6.5px,transparent 6.5px)}
+main.collapsed{grid-template-columns:minmax(0,1fr)}
+main.collapsed aside{display:none}
+main.collapsed article{max-width:1340px}
+#grammar{padding:16px 6px;overflow-wrap:anywhere}
+#grammarBar{z-index:2}
+#grammar input{border-radius:7px 7px 0 0}
+#recordLink a{color:var(--blue)}
+@media(max-width:1050px){
+  #script button{display:grid;grid-template-columns:40px 1fr;gap:4px 12px}
+  #script .chinese{grid-column:2}
+}
+@media(max-width:800px){
+  header{height:56px;padding:0 14px;gap:8px}
+  header span{font-size:12px;padding-left:8px}
+  #source{display:none}
+  #menu{order:0;display:flex;margin-left:auto;color:var(--blue);font-size:14px;padding:8px 2px;min-height:44px}
+  main{display:block;height:calc(100dvh - 56px)}
+  aside{display:none}
+  aside.open{display:flex;position:fixed;inset:56px 0 0;z-index:5}
+  article{padding:14px 12px max(10px,env(safe-area-inset-bottom))}
+  section{padding:10px 14px;border-radius:20px}
+  h1{font-size:22px;margin:3px 0 4px;max-width:90%}
+  .wave{height:58px;opacity:.6}
+  nav div{gap:0}
+  nav select,#loop{font-size:13px;padding:6px 8px}
+  #play{height:44px;width:44px}
+  #modes{margin:14px 0 6px;padding:3px}
+  #modes button{font-size:13px;min-height:44px;padding:5px 0}
+  #script button{font-size:18px;padding:12px 8px;column-gap:6px}
+  #displayOptions button{min-height:44px;padding:6px}
+  #grammar{padding:12px 2px}
+  #grammarBar{top:-12px}
+  #grammarProgress{font-size:13px}
+}
+@media(max-width:365px){
+  #modes button{font-size:12px}
+  header span{display:none}
+  nav select,#loop{padding:4px;font-size:12px}
+}
+@media(max-height:650px){
+  article{overflow:auto}
+  #script,#practice,#translation,#grammar{min-height:220px}
+  section{padding-block:8px}
+  h1{font-size:20px;margin:3px 0}
+}
+</style>
+<style>
+@media (max-width:800px) {
+  :root{--bar-height:54px}
+  header{height:var(--bar-height);padding-inline:12px;gap:8px}
+  header strong{flex:none;font-size:17px;gap:6px}
+  #menu{min-width:40px;min-height:44px;flex:none}
+  #looks{padding:3px;gap:0;min-width:0}
+  #looks button{font-size:13px;padding:8px clamp(6px,2.4vw,14px)}
+  main{height:calc(100dvh - var(--bar-height))}
+  aside.open{inset:var(--bar-height) 0 0;padding:16px 12px max(8px,env(safe-area-inset-bottom))}
+  article{padding:10px 12px max(10px,env(safe-area-inset-bottom));overflow:auto}
+  #search,#grammar input,#answer,nav select{font-size:16px}
+  #search{flex:none;margin:12px 4px}
+  section,[data-look=C] section{padding:11px 14px;border-radius:16px;grid-template-columns:minmax(0,1fr)}
+  #number{font-size:11px;letter-spacing:1px}
+  h1,[data-look=C] h1{font-size:clamp(20px,5.7vw,26px);line-height:1.16;max-width:100%;margin:3px 0}
+  #seek{height:22px}
+  section time{font-size:11px}
+  nav{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);margin-top:2px}
+  nav div{gap:0}
+  nav select,#loop{min-height:40px;max-width:100%;padding:5px 6px}
+  #loop{font-size:12px;white-space:nowrap}
+  #play{width:44px;height:44px}
+  #modes,[data-look=C] #modes{display:grid;grid-template-columns:repeat(2,1fr) repeat(2,.8fr) 1fr;gap:0;margin:8px 0 4px}
+  #modes button,[data-look=C] #modes button{padding:6px 0;font-size:clamp(12px,3.45vw,14px);min-height:42px}
+  #displayOptions{flex:none;min-height:40px}
+  #displayOptions:before{font-size:16px;padding-left:4px}
+  #script button,[data-look=B] #script button,[data-look=C] #script button{
+    grid-template-columns:40px minmax(0,1fr);align-items:baseline;
+    padding:12px 9px;gap:3px 8px;font-size:18px
+  }
+  [data-look=C] #script small,#script small{font-size:12px;min-width:0;padding:2px}
+  #script .chinese,#script button span{grid-column:2;min-width:0;overflow-wrap:anywhere}
+  #script .chinese{font-size:15px;line-height:1.5}
+  #grammar,#practice,#translation{padding:10px 3px;scroll-padding-top:100px}
+  #grammarBar{top:-10px;gap:6px;padding:7px 0}
+  #grammarProgress{flex:1 1 145px;padding:0;line-height:1.5}
+  #grammar ol{padding-left:26px}
+  #grammar input{min-height:40px;max-width:100%;scroll-margin-bottom:60px}
+  #grammar li,.grammarText,#passage{font-size:17px;overflow-wrap:anywhere}
+  #grammar h2,#translation h2{font-size:17px}
+  #submitGrammar,#compare,#check,#finishGrammar{min-height:44px;font-size:14px}
+  #finishGrammar{width:100%}
+  #practice .row{gap:4px}
+  #practice small{font-size:12px}
+  #answer{padding:12px;margin:10px 0}
+  #script,#practice,#translation,#grammar{min-height:min(180px,35dvh)}
+  [data-look=C] section{margin-top:6px}
+}
+@media (max-width:370px){
+  header{padding:0 8px;gap:4px}
+  #looks button{padding-inline:6px;font-size:12px}
+  article{padding-inline:8px}
+  section,[data-look=C] section{padding-inline:9px}
+  nav select{font-size:14px}
+  #prev,#next{min-width:38px}
+  #modes button,[data-look=C] #modes button{font-size:12px}
+}
+@media (max-height:520px) {
+  article{overflow:auto}
+  article>#script,article>#practice,article>#translation,article>#grammar{flex:none;overflow:visible;min-height:0}
+  [data-look=C] article>#script{flex:none}
+  #grammarBar{top:0}
+  #modes{margin-block:5px}
+  section,[data-look=C] section{padding-block:8px}
+}
+</style>
+<header><strong><b class="brand" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></b>听页</strong><span>新概念英语 · 第一册</span><a id="source" target="_blank">YouZack 原课 ↗</a><button id="menu" aria-controls="sidebar" aria-expanded="true">收起目录</button></header>
+<main>
+<aside id="sidebar"><div class="row"><h2>课程目录</h2><small>144 课 / 72 组</small></div>
+<input type="search" aria-label="搜索课程" id="search" placeholder="搜索课号或英文标题"><div id="catalog"></div></aside>
+<article>
+<section>
+<div class="wave" aria-hidden="true"></div>
+<label id="number"></label><h1></h1>
+<audio></audio>
+<input type="range" id="seek" aria-label="播放进度" min="0" step=".01" value="0">
+<div class="row"><time id="elapsed"></time><time id="total"></time></div>
+<nav>
+<select aria-label="播放速度"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select>
+<div><button id="prev" aria-label="上一组">❮❮</button><button id="play" aria-label="播放或暂停">▶</button><button id="next" aria-label="下一组">❯❯</button></div>
+<button id="loop" aria-pressed="false">单句循环</button>
+</nav></section>
+<div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button></div>
+<div id="grammar" hidden>
+<h2 id="grammarTitle"></h2>
+<div id="grammarBar">
+<div id="grammarProgress" role="status"></div>
+<button id="submitGrammar" type="button">提交批改</button>
+<span id="recordLink" role="status"></span>
+</div>
+<div id="questions"></div>
+<button id="finishGrammar"></button>
+</div>
+<div id="translation" hidden>
+<div class="row"><h2 id="taskName"></h2><button id="compare" aria-pressed="false">显示参考译文</button></div>
+<p>请先在纸上写完整篇译文，写完后再打开参考译文，自己对照检查。</p>
+<div id="passage"></div>
+</div>
+<div id="displayOptions"><button id="hide">隐藏原文</button><button id="toggleChinese">隐藏翻译</button></div>
+<form id="practice" hidden>
+<div class="row"><b id="count"></b><button type="button" id="replay">↻ 重听本句</button></div>
+<input id="answer" aria-label="听写答案" placeholder="输入听到的英文，回车提交" autocomplete="off" spellcheck="false">
+<div class="row"><small>忽略大小写和标点</small><button id="check">提交答案</button></div>
+<p id="feedback" role="status"></p>
+</form>
+<div id="script"></div>
+<button hidden id="grammarStart">学完本课，做剑桥练习 →</button>
+</article></main>
+<script src="grammar-notes.js"></script>
+<script src="grammar-record.js"></script>
+<script src="grammar.js"></script>
+<script src="lessons.js"></script>
+<script src="translations.js"></script>
+<script>
+const $ = selector => document.querySelector(selector)
+const audio = $('audio')
+const scriptBox = $('#script')
+const seek = $('#seek')
+const catalog = $('#catalog')
+let current, lineIndex, repeat = false
+const practice = $('#practice')
+const answer = $('#answer')
+const feedback = $('#feedback')
+let dictating = false
+let stopTimer
+let mediaVersion = 0
+let pendingTime = 0
+let pendingPlay = false
+let loading = false
+async function loadAudio(id) {
+  const version = ++mediaVersion
+  audio.pause()
+  if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src)
+  pendingTime = 0
+  pendingPlay = false
+  loading = true
+  let url = 'audio/'+id+'.m4a'
+  try {
+    // Local HTTP servers may lack byte ranges, so seek within a complete blob.
+    if (location.protocol !== 'file:') {
+      const response = await fetch(url)
+      if (!response.ok) throw new Error()
+      const blob = await response.blob()
+      if (version !== mediaVersion) return
+      url = URL.createObjectURL(blob)
+    }
+    audio.onloadedmetadata = () => {
+      if (version !== mediaVersion) return
+      loading = false
+      audio.currentTime = pendingTime
+      if (pendingPlay) start()
+    }
+    audio.src = url
+    audio.playbackRate = parseFloat($('select').value)
+  } catch {
+    if (version === mediaVersion) $('#number').textContent = '音频加载失败，请重新选择课程'
+  }
+}
+
+function normalize(text) {
+  return text.normalize('NFKC').toLowerCase().replace(/['’]/g,'')
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+}
+function replay() {
+  pendingTime = lessons[current].lines[lineIndex].StartTime
+  if (!loading) audio.currentTime = pendingTime
+  start()
+  answer.focus()
+}
+function promptLine(index) {
+  highlight(index)
+  $('#count').textContent = '第 ' + (index+1) + ' / ' + lessons[current].lines.length + ' 句'
+  answer.value = ''
+  answer.disabled = false
+  $('#check').textContent = '提交答案'
+  replay()
+}
+function stopAtBoundary() {
+  clearTimeout(stopTimer)
+  if (!dictating || audio.paused) return
+  const remaining = lessons[current].lines[lineIndex].EndTime - audio.currentTime
+  if (remaining <= 0.015) audio.pause()
+  else stopTimer = setTimeout(stopAtBoundary, Math.min(100, remaining*1000/audio.playbackRate))
+}
+audio.onplaying = stopAtBoundary
+$('#replay').onclick = replay
+let mode = 0
+const translation = $('#translation')
+const passage = $('#passage')
+function compareTranslation(show) {
+  passage.classList.toggle('comparing',show)
+  $('#compare').setAttribute('aria-pressed',show)
+  $('#compare').textContent = show ? '隐藏参考译文' : '显示参考译文'
+}
+$('#compare').onclick = () => compareTranslation(!passage.classList.contains('comparing'))
+function beginTranslation() {
+  const lesson = lessons[current]
+  const toEnglish = mode === 2
+  $('#taskName').textContent = '第 ' + lesson.range + ' 课 · ' + (toEnglish ? '中译英' : '英译中')
+  compareTranslation(false)
+  passage.replaceChildren()
+  const first = lesson.lines.findIndex(line => /listen to/i.test(line.Value)) + 2
+  for (let i = first; i < lesson.lines.length; i++) {
+    const english = lesson.lines[i].Value
+    const chinese = translations[current][i]
+    const line = document.createElement('div')
+    const reference = document.createElement('span')
+    line.textContent = toEnglish ? chinese : english
+    reference.textContent = toEnglish ? english : chinese
+    line.append(reference)
+    passage.append(line)
+  }
+  const exercises = document.createElement('button')
+  exercises.textContent = '做本课剑桥练习 →'
+  exercises.onclick = () => modes[4].click()
+  passage.append(exercises)
+  translation.scrollTop = 0
+}
+function cleanGrammar(text) {
+  return text.normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'")
+    .replace(/[,，]/g,'').replace(/\s*\/\s*/g,' / ').replace(/[.!?。！？…]+$/u,'').trim().replace(/\s+/g,' ')
+}
+function textbookNotes(unit) {
+  const link = document.createElement('a')
+  link.target = '_blank'
+  const page = new Image()
+  page.alt = 'Unit ' + unit + ' 课本讲解 · 第 ' + (12 + 2*unit) + ' 页，点击放大'
+  link.href = page.src = 'explanations/' + unit + '.jpg'
+  link.append(page)
+  return link
+}
+function showGrammar() {
+  const unitStart = i => 1 + Math.floor(i * 115 / lessons.length)
+  const first = unitStart(current)
+  const last = unitStart(current+1)-1
+  $('#grammarTitle').textContent = '第 ' + lessons[current].range + ' 课 · Unit ' +
+    (first === last ? first : first + '–' + last)
+  const container = $('#questions')
+  container.replaceChildren()
+  const items = []
+  const record = $('#recordLink')
+  record.replaceChildren()
+  let submitted = false
+  function progress() {
+    const count = items.filter(item => item.complete()).length
+    let text = '已答 ' + count + ' / ' + items.length
+    if (submitted) {
+      const correct = items.filter(item => item.correct).length
+      const partial = items.filter(item => item.started() && !item.complete()).length
+      text += '　未作答 ' + (items.length-count-partial) + '　未填完 ' + partial
+      text += '　正确 ' + correct + '　待订正或核对 ' + (count-correct)
+    }
+    $('#grammarProgress').textContent = text
+  }
+  $('#submitGrammar').onclick = () => {
+    submitted = true
+    items.forEach(item => item.grade())
+    progress()
+    try {
+      captureSubmission($('#grammarTitle').textContent, $('#grammarProgress').textContent, container)
+    } catch {
+      record.textContent = '截图生成失败，请重新提交'
+    }
+  }
+  let list
+  let section
+  let activeUnit
+  for (const line of exerciseBank.trim().split('\n')) {
+    if (line.startsWith('## ')) {
+      const unit = parseInt(line.slice(3),10)
+      list = null
+      if (unit < first || unit > last) continue
+      section = line.split(' ')[1]
+      if (activeUnit !== unit) {
+        activeUnit = unit
+        const note = document.createElement('div')
+        note.className = 'grammarNote'
+        const title = document.createElement('b')
+        title.textContent = 'Unit ' + unit + ' · ' + grammarTitles[unit] + '　练习第 ' + (13 + unit*2) + ' 页'
+        note.append(title,textbookNotes(unit))
+        if (unit >= 5) {
+          const hint = document.createElement('p')
+          hint.textContent = '原书扫描转写，部分图示和文字可能缺失。按题号作答，多空用 / 分隔。未匹配时请核对参考答案。'
+          note.append(hint)
+        }
+        container.append(note)
+      }
+      const heading = document.createElement('h3')
+      heading.textContent = line.slice(3)
+      list = document.createElement('ol')
+      container.append(heading,list)
+      continue
+    }
+    if (list && line.startsWith('![')) {
+      const link = document.createElement('a')
+      link.className = 'grammarFigure'
+      link.target = '_blank'
+      const figure = new Image()
+      figure.alt = '练习 ' + section + ' 配图，点击放大'
+      link.href = figure.src = line.slice(line.indexOf('](')+2,-1)
+      link.append(figure)
+      list.before(link)
+      continue
+    }
+    if (list && line.startsWith('> ')) {
+      const prompt = document.createElement('p')
+      prompt.className = 'grammarText'
+      prompt.textContent = line.slice(2)
+      list.before(prompt)
+      continue
+    }
+    if (!list || !/^\d+\. /.test(line)) continue
+    const row = document.createElement('li')
+    const number = parseInt(line,10)
+    row.value = number
+    list.append(row)
+    const scanned = activeUnit >= 5
+    const sectionId = section
+    const item = {
+      correct:false,
+      complete: () => fields.every(f => f.input.value.trim()),
+      started: () => fields.some(f => f.input.value.trim()),
+      grade,
+      clear: () => {
+        feedback.textContent = ''
+        fields.forEach(f => f.input.removeAttribute('aria-invalid'))
+      }
+    }
+    items.push(item)
+    const fields = []
+    const parts = line.replace(/^\d+\. (第 \d+ 题 )?/,'').split(/\[([^\]]+)\]/)
+    parts.forEach((part,index) => {
+      if (index % 2 === 0) return row.append(part)
+      const answers = part.split('|')
+      const input = document.createElement('input')
+      const id = [section,number,fields.length+1].join('-')
+      const key = 'cambridge-text:' + id
+      input.setAttribute('aria-label','练习 ' + id)
+      input.autocomplete = 'off'
+      input.spellcheck = false
+      input.size = answers[0].length > 10 || answers[0].includes('…') ? 28 : 12
+      input.value = localStorage.getItem(key) || ''
+      fields.push({input,answers})
+      row.append(input)
+      input.oninput = () => {
+        localStorage.setItem(key,input.value)
+        if (submitted) {
+          submitted = false
+          items.forEach(item => item.clear())
+          record.replaceChildren()
+        }
+        progress()
+      }
+      input.onkeydown = event => {
+        if (event.key === 'Enter') input.blur()
+      }
+    })
+    const feedback = document.createElement('output')
+    row.append(feedback)
+    function grade() {
+      if (!row.isConnected) return
+      if (!item.complete()) {
+        item.correct = false
+        feedback.className = 'unanswered'
+        const status = item.started() ? '未填完' : '未作答'
+        const review = missingAnswerReview(sectionId, number, fields)
+        feedback.textContent = [status, ...review].join('\n')
+        return
+      }
+      const errors = []
+      for (const {input,answers} of fields) {
+        const value = cleanGrammar(input.value)
+        const valid = answers.some(answer => answer.endsWith('…')
+          ? value.startsWith(cleanGrammar(answer) + ' ')
+          : value === cleanGrammar(answer))
+        input.setAttribute('aria-invalid',String(!scanned && !valid))
+        if (!valid) errors.push(answers.join(' / '))
+      }
+      item.correct = errors.length === 0
+      feedback.className = item.correct ? '' : 'wrong'
+      feedback.textContent = item.correct
+        ? (sectionId === '1.4' ? '✓ 句型开头正确' : '✓ 正确')
+        : (scanned ? '待核对 · 参考 ' : '再试一次 · 参考 ') + errors.join('，')
+    }
+  }
+  progress()
+  $('#grammar').scrollTop = 0
+  $('#finishGrammar').textContent = current+1 < lessons.length ? '完成练习，进入下一组' : '返回课文'
+}
+$('#grammarStart').onclick = () => modes[4].click()
+$('#finishGrammar').onclick = () => {
+  if (current+1 < lessons.length) openLesson(current+1,false)
+  modes[0].click()
+}
+const modes = Array.from($('#modes').children)
+modes.forEach((button,index) => button.setAttribute('aria-pressed',index === mode))
+modes.forEach((button,index) => button.onclick = () => {
+  if (mode === index) return
+  modes[mode].setAttribute('aria-pressed','false')
+  modes[mode].classList.remove('active')
+  button.setAttribute('aria-pressed','true')
+  mode = index
+  button.classList.add('active')
+  pendingPlay = false
+  audio.pause()
+  dictating = mode === 1
+  translation.hidden = mode < 2 || mode === 4
+  $('#grammar').hidden = mode !== 4
+  $('#grammarStart').hidden = true
+  $('article').classList.toggle('translating',mode >= 2)
+  practice.hidden = !dictating
+  scriptBox.hidden = $('#displayOptions').hidden = $('#loop').hidden = seek.disabled = mode !== 0
+  if (mode === 4) return showGrammar()
+  if (mode >= 2) return beginTranslation()
+  if (dictating) {
+    feedback.textContent = ''
+    promptLine(0)
+  } else {
+    jump(lessons[current].lines[lineIndex].StartTime)
+    scriptBox.children[lineIndex].scrollIntoView({block:'nearest'})
+  }
+})
+practice.onsubmit = event => {
+  event.preventDefault()
+  const lines = lessons[current].lines
+  if (answer.disabled) {
+    feedback.textContent = ''
+    promptLine(0)
+    return
+  }
+  const correct = normalize(answer.value) === normalize(lines[lineIndex].Value)
+  feedback.classList.toggle('error',!correct)
+  if (!correct) {
+    feedback.textContent = '还没写对，可以重听本句再试。'
+    answer.focus()
+    return
+  }
+  audio.pause()
+  feedback.textContent = '✓ ' + lines[lineIndex].Value
+  if (lineIndex+1 < lines.length) promptLine(lineIndex+1)
+  else {
+    $('#count').textContent = '本组听写全部正确！'
+    $('#grammarStart').hidden = false
+    answer.disabled = true
+    $('#check').textContent = '再练一次'
+  }
+}
+function clock(seconds) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0')
+}
+function row(parent, prefix, title, action) {
+  const button = document.createElement('button')
+  button.innerHTML = '<small></small><span></span>'
+  button.firstChild.textContent = prefix
+  button.lastChild.textContent = title
+  button.onclick = action
+  parent.append(button)
+  return button
+}
+// Correct out-of-order boundaries in the original transcripts.
+const boundaries = {3597:{1:3.56,10:42.27},3601:{13:53.57,14:55.93,15:58.66},3631:{5:23.8}}
+lessons.forEach((lesson,i) => {
+  lesson.lines = lesson.lines.filter(line => line.StartTime < lesson.AudioDuration)
+  for (const [index,time] of Object.entries(boundaries[lesson.Id] || {})) {
+    lesson.lines[index-1].EndTime = lesson.lines[index].StartTime = time
+  }
+  lesson.title = lesson.Name.split('－').slice(1).join('－')
+  lesson.range = (2*i+1)+'–'+(2*i+2)
+  const button = row(catalog,lesson.range,lesson.title,()=>openLesson(i,true))
+  const time = document.createElement('time')
+  time.textContent = clock(lesson.AudioDuration)
+  button.append(time)
+})
+$('#search').oninput = event => {
+  const query = event.target.value.trim().toLowerCase()
+  lessons.forEach((lesson,i) => {
+    const match = lesson.title.toLowerCase().includes(query) || Math.ceil(Number(query)/2) === i+1
+    catalog.children[i].style.display = match ? '' : 'none'
+  })
+}
+function highlight(i) {
+  if (i === lineIndex) return
+  scriptBox.children[lineIndex]?.classList.remove('active')
+  lineIndex = i
+  const button = scriptBox.children[i]
+  button.classList.add('active')
+  button.scrollIntoView({block:'nearest'})
+}
+function start() {
+  if (loading) {
+    pendingPlay = true
+    return
+  }
+  audio.play().catch(error => {
+    if (error.name !== 'AbortError') $('#number').textContent = '无法播放，请检查 audio 文件夹'
+  })
+}
+function jump(seconds) {
+  pendingTime = seconds
+  if (!loading) audio.currentTime = seconds
+  highlight(Math.max(0,lessons[current].lines.findLastIndex(line=>line.StartTime <= seconds)))
+}
+function openLesson(i, autoplay) {
+  const lesson = lessons[i]
+  if (!lesson) return
+  if (compactScreen.matches) setSidebar(false)
+  catalog.children[current]?.classList.remove('active')
+  $('#grammarStart').hidden = true
+  current = i
+  localStorage.setItem('listeningBook1',i)
+  catalog.children[i].classList.add('active')
+  catalog.children[i].scrollIntoView({block:'nearest'})
+  $('#source').href = lesson.url
+  $('#source').textContent = 'YouZack 音频 ↗'
+  $('#number').textContent = 'LESSON ' + lesson.range + '   /   英音'
+  $('h1').textContent = lesson.title
+  seek.max = lesson.AudioDuration
+  seek.value = 0
+  $('#elapsed').textContent = '0:00'
+  $('#total').textContent = clock(lesson.AudioDuration)
+  scriptBox.replaceChildren()
+  lineIndex = -1
+  lesson.lines.forEach((line,index) => {
+    const button = row(scriptBox,clock(line.StartTime),line.Value,()=>{
+      jump(line.StartTime)
+      start()
+    })
+    const chinese = document.createElement('div')
+    chinese.className = 'chinese'
+    chinese.textContent = translations[i][index]
+    button.append(chinese)
+  })
+  highlight(0)
+  loadAudio(lesson.Id)
+  if (mode === 4) return showGrammar()
+  if (mode >= 2) return beginTranslation()
+  if (dictating) {
+    feedback.textContent = ''
+    promptLine(0)
+  } else if (autoplay) start()
+}
+audio.ontimeupdate = () => {
+  if (loading) return
+  const lines = lessons[current].lines
+  const t = audio.currentTime
+  seek.value = t
+  $('#elapsed').textContent = clock(t)
+  if (dictating) return stopAtBoundary()
+  if (repeat && t >= lines[lineIndex].EndTime) {
+    audio.currentTime = lines[lineIndex].StartTime
+    return
+  }
+  if (!repeat) highlight(Math.max(0,lines.findLastIndex(line=>line.StartTime <= t)))
+}
+audio.onended = () => {
+  if (loading || mode !== 0) return
+  if (!repeat) $('#grammarStart').hidden = false
+  if (repeat) {
+    audio.currentTime = lessons[current].lines[lineIndex].StartTime
+    start()
+  }
+}
+function updatePlayButton() {
+  $('#play').classList.toggle('playing', !audio.paused)
+  $('#play').setAttribute('aria-label', audio.paused ? '播放' : '暂停')
+}
+audio.onplay = audio.onpause = updatePlayButton
+for (let i = 0; i < 52; i++) {
+  const bar = document.createElement('i')
+  const amplitude = Math.abs(Math.sin(i * .21) * Math.cos(i * .09))
+  bar.style.height = (10 + amplitude * 76 + 9 * Math.sin(i * 2.4)) + '%'
+  $('.wave').append(bar)
+}
+$('#play').onclick = () => {
+  if (!audio.paused) audio.pause()
+  else if (dictating) replay()
+  else start()
+}
+$('#prev').onclick = () => openLesson(current-1,true)
+$('#next').onclick = () => openLesson(current+1,true)
+const compactScreen = matchMedia('(max-width:800px)')
+const menu = $('#menu')
+function setSidebar(visible) {
+  $('main').classList.toggle('collapsed', !compactScreen.matches && !visible)
+  $('#sidebar').classList.toggle('open', compactScreen.matches && visible)
+  menu.setAttribute('aria-expanded', String(visible))
+  menu.textContent = visible ? '收起目录' : '展开目录'
+  if (visible) catalog.querySelector('.active')?.scrollIntoView({block:'nearest'})
+}
+function restoreSidebar() {
+  setSidebar(!compactScreen.matches && localStorage.getItem('sidebarClosed') !== 'true')
+}
+menu.onclick = () => {
+  const visible = menu.getAttribute('aria-expanded') !== 'true'
+  if (!compactScreen.matches) localStorage.setItem('sidebarClosed', String(!visible))
+  setSidebar(visible)
+}
+compactScreen.addEventListener('change', restoreSidebar)
+restoreSidebar()
+$('#loop').onclick = () => {
+  repeat = !repeat
+  $('#loop').setAttribute('aria-pressed',repeat)
+}
+$('#toggleChinese').onclick = event => {
+  event.target.textContent = scriptBox.classList.toggle('noChinese') ? '显示翻译' : '隐藏翻译'
+}
+$('#hide').onclick = event => {
+  event.target.textContent = scriptBox.classList.toggle('hide') ? '显示原文' : '隐藏原文'
+}
+$('select').onchange = event => audio.playbackRate = parseFloat(event.target.value)
+seek.oninput = () => jump(Number(seek.value))
+openLesson(Number(localStorage.getItem('listeningBook1')) || 0,false)
+</script>
+</html>
