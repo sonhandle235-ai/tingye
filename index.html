@@ -319,7 +319,12 @@ nav button:hover{background:#ffffff28}
 
 /* Player controls */
 section { color-scheme: dark; }
-section nav :is(#prev,#next) { border-radius: 50%; }
+section nav :is(#prev,#next) {
+  flex: 0 0 44px;
+  justify-content: center;
+  border-radius: 50%;
+}
+section nav #play { flex-shrink: 0; }
 #play {
   position: relative;
   background: #fff;
@@ -513,7 +518,7 @@ section time { font-variant-numeric: tabular-nums; }
 <div class="row"><time id="elapsed"></time><time id="total"></time></div>
 <nav>
 <select id="speed" aria-label="播放速度"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select>
-<div><button id="prev" aria-label="上一组">❮❮</button><button id="play" aria-label="播放"></button><button id="next" aria-label="下一组">❯❯</button></div>
+<div><button id="prev" aria-label="上一组"></button><button id="play" aria-label="播放"></button><button id="next" aria-label="下一组"></button></div>
 <button id="loop" aria-pressed="false">单句循环</button>
 </nav></section>
 <div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button><button id="workbookMode" hidden>一课一练</button></div>
