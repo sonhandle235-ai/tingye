@@ -274,8 +274,8 @@ nav button:hover{background:#ffffff28}
   nav select,#loop{min-height:40px;max-width:100%;padding:5px 6px}
   #loop{font-size:12px;white-space:nowrap}
   #play{width:44px;height:44px}
-  #modes,[data-look=C] #modes{display:grid;grid-template-columns:repeat(2,1fr) repeat(2,.8fr) 1fr;gap:0;margin:8px 0 4px}
-  #modes button,[data-look=C] #modes button{padding:6px 0;font-size:clamp(12px,3.45vw,14px);min-height:42px}
+  #modes,[data-look=C] #modes{display:grid;grid-template-columns:repeat(2,1fr) repeat(2,.8fr) repeat(2,1fr);gap:0;margin:8px 0 4px}
+  #modes button,[data-look=C] #modes button{padding:6px 0;font-size:clamp(11px,3.35vw,14px);min-height:42px}
   #displayOptions{flex:none;min-height:40px}
   #displayOptions:before{font-size:16px;padding-left:4px}
   #script button,[data-look=B] #script button,[data-look=C] #script button{
@@ -307,7 +307,6 @@ nav button:hover{background:#ffffff28}
   section,[data-look=C] section{padding-inline:9px}
   nav select{font-size:14px}
   #prev,#next{min-width:38px}
-  #modes button,[data-look=C] #modes button{font-size:12px}
 }
 @media (max-height:520px) {
   article{overflow:auto}
@@ -475,6 +474,7 @@ section time { font-variant-numeric: tabular-nums; }
   .volume small{font-size:12px}
 }
 </style>
+<link rel="stylesheet" href="workbook/practice.css">
 <header><strong><b class="brand" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></b>听页</strong>
 <button id="book" type="button" aria-haspopup="dialog" aria-controls="shelf" aria-expanded="false" title="打开书架">
   <img alt="" width="26" height="39">
@@ -516,7 +516,31 @@ section time { font-variant-numeric: tabular-nums; }
 <div><button id="prev" aria-label="上一组">❮❮</button><button id="play" aria-label="播放"></button><button id="next" aria-label="下一组">❯❯</button></div>
 <button id="loop" aria-pressed="false">单句循环</button>
 </nav></section>
-<div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button></div>
+<div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button><button id="workbookMode" hidden>一课一练</button></div>
+<div id="workbook" hidden>
+  <div class="wb-heading row">
+    <h2 id="wbTitle"></h2>
+    <button id="wbOriginal">查看原题</button>
+  </div>
+  <div id="wbToolbar">
+    <div class="row">
+      <div id="wbProgress" role="status"></div>
+      <button id="wbSubmit">提交批改</button>
+    </div>
+    <div id="wbTrack" aria-hidden="true"><div></div></div>
+    <div id="wbResults" hidden>
+      <button id="wbReview">查看待核对项</button>
+      <button id="wbKey">原书答案</button>
+      <button id="wbDownload">下载答题记录</button>
+    </div>
+  </div>
+  <p class="wb-note">点题图可查看原页。首字母题请写完整单词，一题多空用空格或 / 分隔。答案自动保存在本机。翻译和改写可能有多种答案，请对照原书核对。</p>
+  <div id="wbParts"></div>
+  <div class="wb-bottom">
+    <button id="wbCheck">提交批改</button>
+    <button id="wbFinish"></button>
+  </div>
+</div>
 <div id="grammar" hidden>
 <h2 id="grammarTitle"></h2>
 <div id="grammarBar">
@@ -540,18 +564,34 @@ section time { font-variant-numeric: tabular-nums; }
 <p id="feedback" role="status"></p>
 </form>
 <div id="script"></div>
-<button hidden id="grammarStart">学完本课，做剑桥练习 →</button>
+<div id="exerciseLinks" hidden>
+  <button id="grammarStart">做剑桥练习 →</button>
+  <button id="workbookStart">做一课一练 →</button>
+</div>
 </article></main>
+<dialog id="wbViewer" aria-labelledby="wbPageTitle">
+  <div class="row">
+    <b id="wbPageTitle"></b>
+    <button id="wbZoom">放大</button>
+    <button id="wbClose" autofocus>关闭</button>
+  </div>
+  <div class="wb-scroll"><img id="wbPage" alt=""></div>
+  <div class="row" id="wbPaging">
+    <button id="wbPrev">上一页</button><small id="wbPageCount"></small><button id="wbNext">下一页</button>
+  </div>
+</dialog>
 <script src="grammar-notes.js"></script>
 <script src="grammar-record.js"></script>
 <script src="grammar.js"></script>
+<script src="workbook/book1.js"></script>
+<script src="workbook/practice.js"></script>
 <script src="lessons.js"></script>
 <script src="lessons-book2.js"></script>
 <script src="translations.js"></script>
 <script>
 const $ = selector => document.querySelector(selector)
 const books = {
-  1: { title: '第一册', cover: 'covers/book1.webp', lessons, accent: '英音', perTrack: 2, translations, grammar: true },
+  1: { title: '第一册', cover: 'covers/book1.webp', lessons, accent: '英音', perTrack: 2, translations, grammar: true, workbook: workbookBook1 },
   2: { title: '第二册', cover: 'covers/book2.webp', lessons: book2Lessons, accent: '美音', perTrack: 1 }
 }
 const bookPicker = $('#book')
@@ -658,7 +698,10 @@ function beginTranslation() {
   const exercises = document.createElement('button')
   exercises.textContent = '做本课剑桥练习 →'
   exercises.onclick = () => modes[4].click()
-  passage.append(exercises)
+  const workbookLink = document.createElement('button')
+  workbookLink.textContent = '做本课一课一练 →'
+  workbookLink.onclick = () => $('#workbookMode').click()
+  passage.append(exercises,workbookLink)
   translation.scrollTop = 0
 }
 function cleanGrammar(text) {
@@ -833,6 +876,14 @@ function showGrammar() {
   $('#finishGrammar').textContent = current+1 < book.lessons.length ? '完成练习，进入下一组' : '返回课文'
 }
 $('#grammarStart').onclick = () => modes[4].click()
+$('#workbookStart').onclick = () => $('#workbookMode').click()
+function showWorkbook() {
+  renderWorkbook(book.workbook[current],current,book.lessons[current].range)
+}
+$('#wbFinish').onclick = () => {
+  if (current+1 < book.lessons.length) openLesson(current+1,false)
+  else modes[0].click()
+}
 $('#finishGrammar').onclick = () => {
   if (current+1 < book.lessons.length) openLesson(current+1,false)
   modes[0].click()
@@ -844,18 +895,27 @@ modes.forEach((button,index) => button.onclick = () => {
   modes[mode].setAttribute('aria-pressed','false')
   modes[mode].classList.remove('active')
   button.setAttribute('aria-pressed','true')
+  if (mode === 5 && location.protocol !== 'file:') {
+    const url = new URL(location.href)
+    if (url.searchParams.get('mode') === 'workbook') {
+      url.searchParams.delete('mode')
+      history.replaceState(null,'',url)
+    }
+  }
   mode = index
   button.classList.add('active')
   pendingPlay = false
   audio.pause()
   dictating = mode === 1
-  translation.hidden = mode < 2 || mode === 4
+  translation.hidden = mode !== 2 && mode !== 3
   $('#grammar').hidden = mode !== 4
-  $('#grammarStart').hidden = true
+  $('#workbook').hidden = mode !== 5
+  $('#exerciseLinks').hidden = true
   $('article').classList.toggle('translating',mode >= 2)
   practice.hidden = !dictating
   scriptBox.hidden = $('#displayOptions').hidden = $('#loop').hidden = seek.disabled = mode !== 0
   if (mode === 4) return showGrammar()
+  if (mode === 5) return showWorkbook()
   if (mode >= 2) return beginTranslation()
   if (dictating) {
     feedback.textContent = ''
@@ -885,7 +945,7 @@ practice.onsubmit = event => {
   if (lineIndex+1 < lines.length) promptLine(lineIndex+1)
   else {
     $('#count').textContent = book.perTrack === 1 ? '本课听写全部正确！' : '本组听写全部正确！'
-    $('#grammarStart').hidden = !book.grammar
+    $('#exerciseLinks').hidden = !book.grammar
     answer.disabled = true
     $('#check').textContent = '再练一次'
   }
@@ -935,6 +995,9 @@ function openBook(id) {
   $('#next').setAttribute('aria-label',grouped ? '下一组' : '下一课')
   $('#toggleChinese').hidden = modes[2].hidden = modes[3].hidden = !book.translations
   modes[4].hidden = !book.grammar
+  $('#workbookMode').hidden = !book.workbook
+  $('#grammarStart').hidden = !book.grammar
+  $('#workbookStart').hidden = !book.workbook
   $('#modes').classList.toggle('listening-only',!book.translations && !book.grammar)
   $('#search').value = ''
   catalog.replaceChildren()
@@ -1024,7 +1087,7 @@ function openLesson(i, autoplay) {
   if (!lesson) return
   if (compactScreen.matches) setSidebar(false)
   catalog.children[current]?.classList.remove('active')
-  $('#grammarStart').hidden = true
+  $('#exerciseLinks').hidden = true
   current = i
   localStorage.setItem('listeningBook'+bookPicker.value,i)
   $('#prev').disabled = i === 0
@@ -1055,6 +1118,7 @@ function openLesson(i, autoplay) {
   highlight(0)
   loadAudio(lesson.Id)
   if (mode === 4) return showGrammar()
+  if (mode === 5) return showWorkbook()
   if (mode >= 2) return beginTranslation()
   if (dictating) {
     feedback.textContent = ''
@@ -1077,7 +1141,7 @@ audio.ontimeupdate = () => {
 }
 audio.onended = () => {
   if (loading || mode !== 0) return
-  if (!repeat) $('#grammarStart').hidden = !book.grammar
+  if (!repeat) $('#exerciseLinks').hidden = !book.grammar
   if (repeat) {
     audio.currentTime = book.lessons[current].lines[lineIndex].StartTime
     start()
@@ -1143,6 +1207,7 @@ seek.oninput = () => {
 const params = new URLSearchParams(location.search)
 const initialBook = params.get('book') || localStorage.getItem('listeningBook')
 openBook(initialBook === '2' ? '2' : '1')
+if (book.workbook && params.get('mode') === 'workbook') $('#workbookMode').click()
 if (params.get('shelf') === '1') showShelf()
 </script>
 <script>
