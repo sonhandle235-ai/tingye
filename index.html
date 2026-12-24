@@ -32,10 +32,10 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 -apple-sys
 header,nav,.row,button,#displayOptions,#modes{display:flex;align-items:center}
 header{height:64px;padding:0 28px;gap:14px;border-bottom:1px solid var(--line)}
 strong{font-size:21px;display:flex;align-items:center;gap:10px}
-.brand{background:linear-gradient(145deg,#44afff,#2659ed);width:33px;height:33px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:2px}
-.brand i{background:white;border-radius:4px;width:3px;height:9px}
-.brand i:nth-child(even){height:17px}
-.brand i:nth-child(3){height:23px}
+
+
+
+
 a{color:var(--blue);text-decoration:none}
 input,button,select{font:inherit;color:inherit;background:none;border:0;min-width:0}
 button,select{cursor:pointer;padding:9px 13px;border-radius:12px;justify-content:center;gap:10px;font-weight:500}
@@ -176,11 +176,15 @@ main.collapsed article{max-width:1340px}
 :root{color-scheme:dark;--paper:#101116;--side:#16171e;--line:#292b34;--muted:#a0a4b3;--ink:#f6f6fb;--blue:#b7a3ff;--tint:#28233b;--track:#20212b;--accent:#7553e9;--good:#60dfa7;--danger:#ff9580}
 :root[data-look="B"]{color-scheme:light;--paper:#faf9f5;--side:#f1efe8;--line:#dddcd2;--muted:#686c65;--ink:#20372f;--blue:#1e634b;--tint:#e3eee6;--track:#eae9e2;--accent:#236048;--good:#13714e;--danger:#aa3926}
 :root[data-look="C"]{color-scheme:light;--paper:#f4f5fa;--side:white;--line:#e3e6ef;--muted:#656b80;--ink:#1d2540;--blue:#3d55c9;--tint:#e5eaff;--track:#e8ebf5;--accent:#4259d8;--good:#13714e;--danger:#aa3926}
+header strong{flex:none;gap:6px}
+@media(min-width:801px) and (max-width:900px){header #book .series{display:none}}
+@media(min-width:380px) and (max-width:420px){header #dailyOpen svg{display:none}}
+@media(max-width:365px){#looks button[data-theme]{width:27px}}
 header{gap:18px;padding:0 2.4vw;height:68px}
 #looks{display:flex;gap:3px;background:var(--track);border-radius:26px;padding:4px;margin-left:auto}
 #looks button{font-size:13px;padding:8px 16px;border-radius:22px;white-space:nowrap;color:var(--muted)}
 #looks [aria-pressed=true],#catalog .active,#check,#submitGrammar,#grammarStart,#compare,#finishGrammar,#loop[aria-pressed=true]{background:var(--accent);color:white}
-.brand{background:var(--accent)}
+
 main{height:calc(100dvh - 68px);grid-template-columns:clamp(260px,23vw,320px) minmax(0,1fr)}
 article{padding:24px clamp(22px,3vw,46px) 12px;max-width:1250px}
 #catalog button{padding:13px 10px;font-size:14px;border-radius:12px}
@@ -241,14 +245,14 @@ nav button:hover{background:#ffffff28}
   article{padding:12px}
   #looks button{font-size:12px;padding:8px}
   strong{font-size:17px;gap:5px}
-  .brand{width:26px;height:26px}
+
   #modes button{font-size:13px}
   #script button{padding:12px;gap:5px 12px}
   [data-look=C] #script button{grid-template-columns:50px 1fr}
   nav select,#loop{font-size:12px;padding:6px}
   [data-look=B] #script span{font-size:20px}
 }
-@media(max-width:400px){.brand{display:none}#looks button{padding:7px 5px}}
+@media(max-width:400px){#looks button{padding:7px 5px}}
 </style>
 
 <style>
@@ -470,7 +474,7 @@ section time { font-variant-numeric: tabular-nums; }
 }
 @media(max-width:460px){
   header{padding-inline:8px;gap:5px}
-  .brand{display:none}
+
   #looks button{font-size:12px;padding:8px 5px}
 }
 @media(max-width:350px){
@@ -478,16 +482,156 @@ section time { font-variant-numeric: tabular-nums; }
   #book{padding-inline:2px;gap:5px}
   .volume small{font-size:12px}
 }
+#dailyOpen{flex:none;color:var(--blue);gap:5px;padding:8px;min-height:40px;font-size:14px}
+#dailyOpen.done{background:var(--tint)}
+#dailyOpen svg{width:19px;height:19px}
+#dailyOpen:not(.done) polyline{display:none}
+@media(max-width:540px){
+  #looks button span{display:none}
+  #looks button{width:31px;padding-inline:0}
+  #dailyOpen{padding-inline:4px;font-size:13px}
+}
+@media(max-width:365px){#dailyOpen svg{display:none}}
+#daily{width:min(392px,94vw);padding:0;border:0;border-radius:22px;color:var(--ink);background:var(--paper);box-shadow:0 20px 70px #10132940}
+#daily::backdrop{background:#080c1d80;backdrop-filter:blur(5px)}
+#daily{--wash:#efeffc;--warm:#ffeac2;--pop:#695be1;--card:white;--type:#292749;--soft:#666581;background:linear-gradient(160deg,var(--warm),var(--wash) 52%);color:var(--type);max-height:94dvh;overscroll-behavior:contain;border-radius:28px}
+[data-look=B] #daily{--wash:#e5f2eb;--pop:#27765e;--type:#20372f;--soft:#52685f}
+[data-look=A] #daily{--wash:#24213c;--warm:#523a4a;--card:#36314e;--pop:#8965ef;--type:#fff;--soft:#d1cbe6}
+#dailyClose{position:absolute;right:13px;top:13px;width:34px;height:34px;background:var(--card);color:var(--soft);border-radius:50%;padding:0;display:grid;place-items:center;z-index:1}
+#dailyBanner{text-align:center;padding:32px 18px 0}
+#dailyTitle{display:flex;align-items:center;justify-content:center;gap:6px;font-size:24px}
+#daily svg.fire{width:22px;height:26px;color:#f68b34}
+#dailyHint{color:var(--soft);margin:6px 0 0;font-size:14px}
+#reward{position:relative;width:164px;aspect-ratio:1;margin:35px auto 24px;transform:translateX(-12px) rotate(-4deg);filter:drop-shadow(0 12px 15px #8363421a)}
+#reward:before,#rewardFace{position:absolute;inset:0;border:6px solid white;border-radius:27px;background:linear-gradient(#cfc7ff,#fff3dc)}
+#reward:before{content:"";transform:translate(29px,-14px) rotate(9deg);background:repeating-conic-gradient(from 10deg,#e7dcff 0 12deg,#e2d5fa 12deg 23deg)}
+#rewardFace{overflow:hidden;color:#322e63;padding-top:6px;font-weight:700;font-size:12px}
+#rewardFace strong{display:flex;align-items:center;justify-content:center;font-size:28px;line-height:32px;gap:4px}
+#listener{position:absolute;bottom:0;left:0;width:100%;height:65%}
+#milestones{display:flex;justify-content:space-between;position:relative;margin:0 auto 20px;max-width:268px}
+#milestones:before{content:"";position:absolute;top:12px;height:7px;left:23px;right:23px;background:linear-gradient(to right,var(--pop) var(--pct),#ffffffaa var(--pct));border-radius:8px}
+#milestones div{position:relative;min-width:46px;font-size:12px;font-weight:bold}
+#milestones svg.fire{display:block;margin:0 auto 7px;width:31px;height:31px;padding:4px;background:white;border-radius:50%}
+#milestones div:not(.lit) svg{color:#cccbd5}
+#milestones span{background:var(--card);padding:3px 6px;border-radius:14px}
+#summary{margin:auto;width:100%;background:var(--card);padding:14px 10px;box-shadow:0 12px 0 -6px #ffffff47;border-radius:20px;gap:0}
+#summary span{flex:1;color:var(--soft);font-size:12px}
+#summary b{display:block;color:var(--type);font-size:17px}
+#summary span+span{border-left:1px solid var(--line)}
+#summary i{font:22px sans-serif;color:var(--soft)}
+#dailyBody{padding:22px 18px 18px;min-width:0}
+#calendarPanel{background:var(--card);border-radius:20px;padding:8px 10px 12px;margin-bottom:16px}
+#dailyBody .row button{font-size:23px;width:42px;height:40px;color:var(--blue)}
+#dailyGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:4px;margin-top:6px;font-size:14px}
+#dailyGrid small{color:var(--soft);padding-bottom:6px}
+#dailyGrid span{display:grid;place-items:center;width:min(33px,9vw);aspect-ratio:1;justify-self:center;border-radius:50%}
+#dailyGrid .future{opacity:.38}
+#dailyGrid [aria-current]{box-shadow:inset 0 0 0 1.5px var(--pop);font-weight:700}
+#dailyGrid .marked,#dailySave{background:var(--pop);color:white}
+#dailySave{width:100%;height:49px;border-radius:26px;font-weight:650;font-size:17px}
+#dailySave:disabled{opacity:1}
+#dailyNote{font-size:12px;color:var(--soft);text-align:center;margin-top:10px}
+@media(min-width:700px),(min-width:560px) and (max-height:530px){
+  #daily[open]{display:grid;grid-template-columns:45% 55%;width:min(770px,96vw);align-items:center}
+  #dailyBanner{padding:26px 14px 26px 24px}
+  #dailyBody{padding:52px 22px 22px 12px}
+  #summary{cursor:default}
+  #summary i{display:none}
+  #dailyClose{top:10px;right:14px}
+}
+@media(max-height:650px){
+  #dailyBanner{padding:18px 12px 0}
+  #dailyTitle{font-size:19px}
+  #dailyHint{font-size:12px}
+  #reward{zoom:.76;margin-block:25px 15px}
+  #dailyBody{padding:18px 12px 10px}
+  #dailyGrid{row-gap:1px}
+  #dailyGrid span{width:25px}
+  #summary{padding:8px}
+  #dailySave{height:40px}
+  #dailyNote{margin-top:5px;font-size:11px}
+}
+@media(min-width:560px) and (max-height:530px){
+  #dailyBody{padding-top:40px}
+  #dailyClose{top:4px}
+  #dailyBanner{padding:10px}
+  #reward{zoom:.62}
+  #dailyHint{font-size:11px}
+  #dailyGrid{margin-top:0}
+  #dailyGrid span{width:22px}
+  #dailyGrid small{padding-bottom:0}
+  #milestones{margin-bottom:10px}
+  #summary{padding:5px}
+  #calendarPanel{margin-bottom:6px;padding:2px 6px 6px}
+  #dailyBody .row button{height:30px}
+}
+article{--bear-width:150px;--bear-space:64px;--paw-offset:10px}
+:root article > section{overflow:visible;margin-top:var(--bear-space)}
+[data-look=C] article > section{margin-top:calc(var(--bear-space) + 10px)}
+:root article.translating #modes{margin-top:var(--bear-space)}
+#modes > button:first-child{position:relative}
+#perchedBear{width:var(--bear-width);position:absolute;left:10px;bottom:calc(100% - var(--paw-offset));pointer-events:none;filter:drop-shadow(0 2px 2px #39346f14)}
+#modes #perchedBear{left:max(50%,calc(var(--bear-width) / 2 - 12px));transform:translateX(-50%)}
+@media(max-width:800px),(max-height:680px){
+  article{--bear-width:100px;--bear-space:42px;--paw-offset:7px}
+  #modes #perchedBear{left:max(50%,36px);width:min(100px,calc(100% + 26px))}
+}
 </style>
 <link rel="stylesheet" href="workbook/practice.css">
-<header><strong><b class="brand" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></b>听页</strong>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="listeningBear" viewBox="0 0 160 104">
+        <path fill="#ffae32" d="M15 23l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM140 53l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        <g transform="rotate(9 80 60)">
+          <path d="M33 55C31 -11 132 -11 130 55" fill="none" stroke="#5951b7" stroke-width="9"/>
+          <g fill="white"><circle cx="53" cy="27" r="14"/><circle cx="111" cy="27" r="14"/>
+          <path d="M28 118Q32 85 42 76C8 -6 151 -13 122 73Q135 85 141 118"/></g>
+          <path d="M32 47v18m97-18v18" stroke="#7065db" stroke-width="17" stroke-linecap="round"/>
+          <path d="M27 48v12m107-12v12" stroke="#b4aaff" stroke-width="6" stroke-linecap="round"/>
+          <g fill="#272251"><ellipse cx="56" cy="52" rx="3" ry="5"/><ellipse cx="78" cy="54" rx="9" ry="6"/><path d="M72 64h19Q83 82 72 64"/></g>
+          <path d="M105 48l-7 5 8 1" stroke="#272251" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M49 61h5m50 0h5" stroke="#ffb1b4" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <path fill="#6656bc" d="M18 74Q51 70 75 87Q98 71 131 75L127 110H23Z"/>
+        <path fill="#9586ee" d="M21 71Q53 69 75 85V109H26Z"/>
+        <ellipse fill="white" cx="25" cy="92" rx="11" ry="10"/><ellipse fill="white" cx="127" cy="92" rx="11" ry="10"/>
+        <path d="M144 17v16" stroke="#7862da" stroke-width="3"/><path d="M143 15l11-3v6l-11 3" fill="#7862da"/><ellipse cx="140" cy="33" rx="5" ry="4" fill="#7862da"/>
+      </symbol>
+</svg>
+<header><strong aria-label="听页"><span>听页</span></strong>
 <button id="book" type="button" aria-haspopup="dialog" aria-controls="shelf" aria-expanded="false" title="打开书架">
   <img alt="" width="26" height="39">
   <span><b><span class="series">新概念英语 · </span><span id="bookName"></span></b><small>书架</small></span>
 </button>
 <div id="looks" role="group" aria-label="界面方案">
-<button data-theme="A">A 夜幕</button><button data-theme="B">B 森读</button><button data-theme="C">C 随听</button>
-</div><button id="menu" aria-controls="sidebar" aria-expanded="true">收起目录</button></header>
+<button data-theme="A" aria-label="A 夜幕">A<span>夜幕</span></button><button data-theme="B" aria-label="B 森读">B<span>森读</span></button><button data-theme="C" aria-label="C 随听">C<span>随听</span></button>
+</div>
+<button id="dailyOpen" aria-haspopup="dialog" aria-controls="daily">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18"/><polyline points="8,15 11,18 16,13"/></svg>
+<span>打卡</span></button><button id="menu" aria-controls="sidebar" aria-expanded="true">收起目录</button></header>
+<dialog id="daily" aria-labelledby="dailyTitle">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dailyFire" viewBox="0 0 24 28"><path fill="currentColor" d="M10 1C8 9 2 12 2 18a10 10 0 0020 0q0-6-5-11l-1 4Q16 4 10 1"/><path fill="#fff3ca" d="M12 13Q3 24 12 24t0-11"/></symbol></svg>
+  <button id="dailyClose" aria-label="关闭打卡">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4L12 12M12 4L4 12"/></svg>
+  </button>
+  <div id="dailyBanner">
+    <h2 id="dailyTitle" aria-live="polite"><svg class="fire"><use href="#dailyFire"/></svg><span>开启连胜！</span></h2>
+    <p id="dailyHint"></p>
+    <div id="reward"><div id="rewardFace">
+      <strong><svg class="fire"><use href="#dailyFire"/></svg><span id="dayCount"></span></strong>
+      <div id="rewardLabel"></div>
+      <svg id="listener" viewBox="0 0 160 104" aria-hidden="true"><use href="#listeningBear"/></svg>
+    </div></div>
+    <div id="milestones"></div>
+    <button id="summary" aria-controls="calendarPanel"><span><b id="streak"></b>连续打卡</span><span><b id="thisMonth"></b>本月打卡</span><span><b id="allDays"></b>累计打卡</span><i>›</i></button>
+  </div>
+  <div id="dailyBody">
+    <div id="calendarPanel">
+    <div class="row"><button id="monthBack" aria-label="上个月">‹</button><b id="monthTitle" aria-live="polite"></b><button id="monthNext" aria-label="下个月">›</button></div>
+    <div id="dailyGrid"></div></div>
+    <button id="dailySave">今日打卡</button>
+    <div id="dailyNote" role="status"></div>
+  </div>
+</dialog>
 <dialog id="shelf" aria-labelledby="shelfTitle" aria-describedby="shelfSeries">
   <h2 id="shelfTitle">我的书架</h2>
   <p id="shelfSeries">新概念英语</p>
@@ -511,6 +655,26 @@ section time { font-variant-numeric: tabular-nums; }
 <input type="search" aria-label="搜索课程" id="search" placeholder="搜索课号或英文标题"><div id="catalog"></div></aside>
 <article>
 <section>
+<svg id="perchedBear" viewBox="0 0 156 76" aria-hidden="true">
+  <ellipse cx="78" cy="64" rx="58" ry="4" fill="#433775" opacity=".13"/>
+  <path d="M34 47C33 -9 123 -9 122 47" fill="none" stroke="#5750b6" stroke-width="7"/>
+  <g fill="white" stroke="#d1cced" stroke-width="1.4">
+    <circle cx="49" cy="22" r="12"/><circle cx="107" cy="22" r="12"/>
+    <path d="M37 47C37 0 119 0 119 47Q119 66 78 66T37 47Z"/>
+  </g>
+  <path d="M34 39v13m88-13v13" stroke="#7366df" stroke-width="15" stroke-linecap="round"/>
+  <path d="M29 40v9m98-9v9" stroke="#aba2ff" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#272251"><ellipse cx="58" cy="40" rx="3" ry="4.5"/><ellipse cx="78" cy="43" rx="7" ry="5"/></g>
+  <g stroke="#272251" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M101 37l-7 4 7 1" stroke-width="3.5"/><path d="M71 50q7 9 14 0" stroke-width="2.5"/></g>
+  <path d="M51 48h6m42 0h6" stroke="#ffb7bf" stroke-width="4" stroke-linecap="round"/>
+  <g fill="white" stroke="#d1cced" stroke-width="1.5">
+    <rect x="35" y="54" width="28" height="19" rx="10" transform="rotate(-8 49 63)"/>
+    <rect x="93" y="54" width="28" height="19" rx="10" transform="rotate(8 107 63)"/>
+    <path d="M44 73v-5m8 5v-5m52 5v-5m8 5v-5"/>
+  </g>
+  <path fill="#ffb334" d="M15 21l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+  <path fill="#8677ef" d="M137 12l13-4v6l-10 3v11a5 4 0 1 1-3-4z"/>
+</svg>
 <div class="wave" aria-hidden="true"></div>
 <label id="number"></label><h1></h1>
 <audio></audio>
@@ -521,7 +685,8 @@ section time { font-variant-numeric: tabular-nums; }
 <div><button id="prev" aria-label="上一组"></button><button id="play" aria-label="播放"></button><button id="next" aria-label="下一组"></button></div>
 <button id="loop" aria-pressed="false">单句循环</button>
 </nav></section>
-<div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button><button id="workbookMode" hidden>一课一练</button></div>
+<div id="modes"><button class="active">逐句精听</button><button id="mode">逐句听写</button><button>中译英</button><button>英译中</button><button>剑桥练习</button><button id="workbookMode" hidden>一课一练</button>
+</div>
 <div id="workbook" hidden>
   <div class="wb-heading row">
     <h2 id="wbTitle"></h2>
@@ -889,7 +1054,7 @@ $('#finishGrammar').onclick = () => {
   if (current+1 < book.lessons.length) openLesson(current+1,false)
   modes[0].click()
 }
-const modes = Array.from($('#modes').children)
+const modes = Array.from(document.querySelectorAll('#modes > button'))
 modes.forEach((button,index) => button.setAttribute('aria-pressed',index === mode))
 modes.forEach((button,index) => button.onclick = () => {
   if (button.hidden || mode === index) return
@@ -913,6 +1078,8 @@ modes.forEach((button,index) => button.onclick = () => {
   $('#workbook').hidden = mode !== 5
   $('#exerciseLinks').hidden = true
   $('article').classList.toggle('translating',mode >= 2)
+  const bearHost = mode >= 2 ? modes[0] : $('article > section')
+  bearHost.append($('#perchedBear'))
   practice.hidden = !dictating
   scriptBox.hidden = $('#displayOptions').hidden = $('#loop').hidden = seek.disabled = mode !== 0
   if (mode === 4) return showGrammar()
@@ -1233,5 +1400,117 @@ function readLook() {
 }
 window.addEventListener('hashchange',readLook)
 readLook()
+</script>
+<script>
+{
+  const daily = $('#daily')
+  const key = 'tingye.checkins.v1'
+  const pad = n => String(n).padStart(2,'0')
+  const dateKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
+  const monthOf = d => new Date(d.getFullYear(),d.getMonth(),1)
+  let month
+  const wideDaily = matchMedia('(min-width:700px),(min-width:560px) and (max-height:530px)')
+  function showCalendar(expanded) {
+    $('#calendarPanel').hidden = !expanded
+    $('#summary').disabled = wideDaily.matches
+    $('#summary').style.opacity = 1
+    $('#summary').setAttribute('aria-expanded',expanded)
+    $('#summary i').textContent = expanded ? '⌃' : '›'
+  }
+  wideDaily.onchange = () => showCalendar(wideDaily.matches)
+  $('#summary').onclick = () => {
+    showCalendar($('#calendarPanel').hidden)
+    daily.scrollTop = $('#calendarPanel').hidden ? 0 : daily.scrollHeight
+  }
+  function refreshDaily(save = false) {
+    const now = new Date()
+    const today = dateKey(now)
+    let days
+    try {
+      days = new Set(JSON.parse(localStorage.getItem(key) || '[]'))
+      if (save) {
+        days.add(today)
+        localStorage.setItem(key,JSON.stringify([...days]))
+      }
+    } catch {
+      $('#dailyNote').textContent = '无法读写记录，请检查浏览器存储空间和权限'
+      return
+    }
+    const done = days.has(today)
+    $('#dailyOpen').classList.toggle('done',done)
+    $('#dailyOpen span').textContent = done ? '已打卡' : '打卡'
+    if (!daily.open) return
+    const cursor = new Date(now)
+    if (!done) cursor.setDate(cursor.getDate()-1)
+    let streak = 0
+    while (days.has(dateKey(cursor))) {
+      streak++
+      cursor.setDate(cursor.getDate()-1)
+    }
+    $('#dailyTitle span').textContent = done ? '连续打卡 '+streak+' 天！' : streak ? '继续连胜！' : '开启连胜！'
+    $('#dailyHint').textContent = done ? '今天的学习已记录，明天见！' : '每天听一点英语，挑战连续打卡 7 天。'
+    $('#dayCount').textContent = streak || 1
+    $('#rewardLabel').textContent = streak ? '连续学习中' : '挑战第 1 天'
+    const base = Math.floor(Math.max(0,streak-1)/7)*7
+    const track = $('#milestones')
+    track.style.setProperty('--pct',Math.max(0,streak-base-1)/6*100+'%')
+    track.innerHTML = [1,3,5,7].map(n=>'<div class="'+(streak>=base+n?'lit':'')+'"><svg class="fire"><use href="#dailyFire"/></svg><span>第'+(base+n)+'天</span></div>').join('')
+    $('#streak').textContent = streak+' 天'
+    $('#thisMonth').textContent = [...days].filter(d=>d.startsWith(today.slice(0,7))).length+' 天'
+    $('#allDays').textContent = days.size+' 天'
+    $('#dailySave').disabled = done
+    $('#dailySave').textContent = done ? '✓ 今日已打卡' : '今日打卡'
+    $('#dailyNote').textContent = '每天可打卡一次，记录仅保存在当前浏览器'
+    if (save || month > monthOf(now)) month = monthOf(now)
+    $('#monthTitle').textContent = month.getFullYear()+' 年 '+(month.getMonth()+1)+' 月'
+    $('#monthNext').disabled = month >= monthOf(now)
+    const grid = $('#dailyGrid')
+    grid.replaceChildren()
+    for (const name of '一二三四五六日') {
+      const el = document.createElement('small')
+      el.textContent = name
+      grid.append(el)
+    }
+    const d = new Date(month)
+    while (d.getMonth() === month.getMonth()) {
+      const el = document.createElement('span')
+      const id = dateKey(d)
+      el.textContent = d.getDate()
+      if (d.getDate() === 1) el.style.gridColumnStart = d.getDay() || 7
+      if (id === today) el.setAttribute('aria-current','date')
+      if (id > today) el.className = 'future'
+      if (days.has(id)) {
+        el.className = 'marked'
+        el.setAttribute('aria-label',id+' 已打卡')
+      }
+      grid.append(el)
+      d.setDate(d.getDate()+1)
+    }
+  }
+  $('#dailyOpen').onclick = () => {
+    month = monthOf(new Date())
+    showCalendar(wideDaily.matches)
+    daily.showModal()
+    daily.scrollTop = 0
+    refreshDaily()
+  }
+  $('#dailyClose').onclick = () => daily.close()
+  $('#dailySave').onclick = () => refreshDaily(true)
+  for (const [id,step] of [['#monthBack',-1],['#monthNext',1]]) {
+    $(id).onclick = () => {
+      month.setMonth(month.getMonth()+step)
+      refreshDaily()
+    }
+  }
+  window.addEventListener('storage',e=>{if(e.key === key) refreshDaily()})
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) refreshDaily()})
+  function scheduleDaily() {
+    refreshDaily()
+    const next = new Date()
+    next.setHours(24,0,0,0)
+    setTimeout(scheduleDaily,Math.max(100,next-Date.now()))
+  }
+  scheduleDaily()
+}
 </script>
 </html>
