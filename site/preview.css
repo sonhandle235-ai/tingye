@@ -1,0 +1,39 @@
+#script,#catalog,#grammar,#workbook,#translation,#practice{overscroll-behavior:auto}
+
+#script button{font-size:16px}
+#script .chinese{font-size:14px}
+@media(min-width:801px){
+header{padding:0 24px;height:62px;gap:20px}
+header strong{font-size:19px;gap:7px}
+header .brand{width:29px;height:29px}
+#book img{height:32px;width:23px}
+main{grid-template-columns:clamp(214px,24vw,268px) minmax(0,1fr);height:calc(100dvh - 62px)}
+article{padding:20px 24px 10px}
+aside{padding:22px 12px 0}
+#catalog button{gap:6px;padding:12px 10px;min-height:44px;font-size:13px}
+#catalog small{width:32px}
+#catalog time{font-size:11px}
+#search{font-size:13px;margin:14px 4px;padding:9px 14px}
+#number{font-size:11px}
+h1{font-size:32px;margin:9px 0 14px}
+#modes{gap:clamp(12px,2.6vw,36px)}
+
+#script button{padding:12px;gap:12px}
+#displayOptions:before,aside h2{font-size:16px}
+#displayOptions button{padding:7px 9px}
+#menu{order:-1;font-size:0;gap:0;width:22px;padding:0;color:#747488}
+header{gap:17px}
+#book{margin-left:6px}
+nav{gap:10px}
+section{padding:22px 24px 16px}
+}
+@media(max-width:800px){#modes button{font-size:12px}#modes{overflow-x:auto}}
+@media(max-width:385px){#modes button{font-size:11.5px}}
+@media(max-width:350px){header strong{display:none}#modes button{font-size:11px}}
+
+:root article{--bear-space:0px}
+#perchedBear, #homeLink span{display:none}
+#homeLink{cursor:default}
+#homeLink strong{display:flex}
+@media(max-width:800px){#homeLink img{display:none}}
+@media(max-width:350px){#homeLink{display:none}}
