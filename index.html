@@ -614,37 +614,30 @@ let dictating = false
 let stopTimer
 let mediaVersion = 0
 let pendingTime = 0
-let pendingPlay = false
 let loading = false
-async function loadAudio(id) {
-  const version = ++mediaVersion
+let lessonLabel = ''
+function loadAudio(id) {
+  ++mediaVersion
   clearTimeout(stopTimer)
   audio.pause()
-  if (audio.src.startsWith('blob:')) URL.revokeObjectURL(audio.src)
   pendingTime = 0
-  pendingPlay = false
   loading = true
-  let url = 'audio/'+id+'.m4a'
-  try {
-    // Local HTTP servers may lack byte ranges, so seek within a complete blob.
-    if (location.protocol !== 'file:') {
-      const response = await fetch(url)
-      if (!response.ok) throw new Error()
-      const blob = await response.blob()
-      if (version !== mediaVersion) return
-      url = URL.createObjectURL(blob)
-    }
-    audio.onloadedmetadata = () => {
-      if (version !== mediaVersion) return
-      loading = false
-      audio.currentTime = pendingTime
-      if (pendingPlay) start()
-    }
-    audio.src = url
-    audio.playbackRate = parseFloat($('#speed').value)
-  } catch {
-    if (version === mediaVersion) $('#number').textContent = '音频加载失败，请重新选择课程'
-  }
+  lessonLabel = $('#number').textContent
+  // Let the browser request byte ranges and cancel the previous track.
+  audio.preload = 'metadata'
+  audio.src = 'audio/'+id+'.m4a'
+  audio.defaultPlaybackRate = audio.playbackRate = parseFloat($('#speed').value)
+}
+audio.onloadedmetadata = () => {
+  loading = false
+  if (pendingTime > 0) audio.currentTime = pendingTime
+}
+audio.onerror = () => {
+  loading = false
+  $('#number').textContent = '音频加载失败，请检查网络或音频文件后重选课程'
+}
+audio.onwaiting = () => {
+  if (!audio.paused) $('#number').textContent = '音频加载中…'
 }
 
 function normalize(text) {
@@ -672,7 +665,10 @@ function stopAtBoundary() {
   if (remaining <= 0.015) audio.pause()
   else stopTimer = setTimeout(stopAtBoundary, Math.min(100, remaining*1000/audio.playbackRate))
 }
-audio.onplaying = stopAtBoundary
+audio.onplaying = () => {
+  $('#number').textContent = lessonLabel
+  stopAtBoundary()
+}
 $('#replay').onclick = replay
 let mode = 0
 const translation = $('#translation')
@@ -1074,12 +1070,14 @@ function highlight(i) {
   button.scrollIntoView({block:'nearest'})
 }
 function start() {
-  if (loading) {
-    pendingPlay = true
-    return
-  }
+  const version = mediaVersion
+  // Mobile browsers may require play() directly in the tap handler.
+  if (audio.readyState < 3) $('#number').textContent = '音频加载中…'
   audio.play().catch(error => {
-    if (error.name !== 'AbortError') $('#number').textContent = '无法播放，请检查 audio 文件夹'
+    if (version !== mediaVersion || error.name === 'AbortError') return
+    $('#number').textContent = error.name === 'NotAllowedError'
+      ? '浏览器限制自动播放，请点击播放'
+      : '无法播放，请检查网络或音频文件'
   })
 }
 function jump(seconds) {
@@ -1156,7 +1154,11 @@ function updatePlayButton() {
   $('#play').classList.toggle('playing', !audio.paused)
   $('#play').setAttribute('aria-label', audio.paused ? '播放' : '暂停')
 }
-audio.onplay = audio.onpause = updatePlayButton
+audio.onplay = updatePlayButton
+audio.onpause = () => {
+  updatePlayButton()
+  if (audio.paused && $('#number').textContent === '音频加载中…') $('#number').textContent = lessonLabel
+}
 for (let i = 0; i < 52; i++) {
   const bar = document.createElement('i')
   const amplitude = Math.abs(Math.sin(i * .21) * Math.cos(i * .09))
