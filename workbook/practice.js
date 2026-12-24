@@ -1,5 +1,5 @@
 // 一课一练。大题和小题编号均沿用原书，存储与剑桥练习分开。
-function renderWorkbook(group, lessonIndex, range) {
+function renderWorkbook(group, lessonIndex, range, storage = localStorage) {
   const get = id => document.getElementById(id)
   const pane = get('workbook')
   const parts = get('wbParts')
@@ -106,12 +106,12 @@ function renderWorkbook(group, lessonIndex, range) {
     const name = '一课一练 第 ' + (sectionIndex+1) + ' 大题 第 ' + number + (gap ? ' 空' : ' 题')
     const key = prefix + id
     const alternatives = part.answers[index].split('~')
-    const r = { id, name, alternatives, row, value:localStorage.getItem(key) || '', mark:'' }
+    const r = { id, name, alternatives, row, value:storage.getItem(key) || '', mark:'' }
     records.push(r)
     function change(value) {
       r.value = value
-      if (value) localStorage.setItem(key,value)
-      else localStorage.removeItem(key)
+      if (value) storage.setItem(key,value)
+      else storage.removeItem(key)
       if (submitted) clearMarks()
       progress()
     }
