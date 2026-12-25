@@ -12,7 +12,8 @@
   let theme = (oldLink ? location.hash.slice(1) : read()) === 'A' ? 'A' : 'D'
   doc.dataset.look = theme
   const send = (to,type) => to?.postMessage({type,theme},target)
-  const sync = () => send(document.querySelector('#app')?.contentWindow,'tingye-style')
+  const frames = () => [...document.querySelectorAll('#app, #racingFrame')]
+  const sync = () => frames().forEach(frame=>send(frame.contentWindow,'tingye-style'))
   function paint(next,save=false) {
     if (!valid(next)) return
     const changed = next !== theme
@@ -34,7 +35,7 @@
     if (target !== '*' && e.origin !== target) return
     if (embedded && e.source === parent && e.data?.type === 'tingye-style') {
       paint(e.data.theme)
-    } else if (!embedded && e.source && e.source === document.querySelector('#app')?.contentWindow) {
+    } else if (e.source && frames().some(frame=>frame.contentWindow === e.source)) {
       if (e.data?.type === 'tingye-ready') sync()
       if (e.data?.type === 'tingye-choice') paint(e.data.theme,true)
     }

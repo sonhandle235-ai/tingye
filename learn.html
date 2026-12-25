@@ -578,6 +578,8 @@ article{--bear-width:116px;--bear-space:calc(var(--bear-width) * .65)}
 @media(max-height:520px){article{--bear-width:70px}}
 </style>
 <link rel="stylesheet" href="workbook/practice.css">
+<link rel="stylesheet" href="site/racing.css">
+<script defer src="site/racing.js"></script>
 <script>
 const params = new URLSearchParams(location.search)
 const isPreview = params.get('preview') === '1'
@@ -597,6 +599,8 @@ if (isPreview) {
 <button type="button" data-theme="D" title="日光"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>日光</button>
 <button type="button" data-theme="A" title="夜幕"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.6 14a9 9 0 0 1-10.7-11 9 9 0 1 0 10.7 11Z"/></svg>夜幕</button>
 </div>
+<a data-racing href="racing/index.html?from=learn" aria-haspopup="dialog" title="单词飞车" aria-label="单词飞车">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true"><path d="M6 6h12q2 0 3 4l1 7q-1 4-4 1l-2-3H8l-2 3q-3 3-4-1l1-7q1-4 3-4ZM8 9v4m-2-2h4m5 1h.2m2.5-2h.3"/></svg><span>单词飞车</span></a>
 <button id="dailyOpen" aria-haspopup="dialog" aria-controls="daily">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18"/><polyline points="8,15 11,18 16,13"/></svg>
 <span>打卡</span></button><button id="menu" aria-controls="sidebar" aria-expanded="true">收起目录</button></header>
@@ -627,7 +631,7 @@ if (isPreview) {
 <dialog id="shelf" aria-labelledby="shelfTitle" aria-describedby="shelfSeries">
   <h2 id="shelfTitle">我的书架</h2>
   <p id="shelfSeries">新概念英语</p>
-  <button id="closeShelf" type="button" aria-label="关闭书架" autofocus>
+  <button id="closeShelf" type="button" aria-label="关闭书架">
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13"/></svg>
   </button>
   <div id="shelfGrid"></div>
@@ -716,7 +720,7 @@ if (isPreview) {
   <div class="row">
     <b id="wbPageTitle"></b>
     <button id="wbZoom">放大</button>
-    <button id="wbClose" autofocus>关闭</button>
+    <button id="wbClose">关闭</button>
   </div>
   <div class="wb-scroll"><img id="wbPage" alt=""></div>
   <div class="row" id="wbPaging">
@@ -733,6 +737,9 @@ if (isPreview) {
 <script src="translations.js"></script>
 <script>
 const $ = selector => document.querySelector(selector)
+// Set dialog focus targets after parsing so the embedded preview never requests page focus.
+$('#closeShelf').autofocus = true
+$('#wbClose').autofocus = true
 // Preview interactions must never overwrite the learner's book, answers, or check-ins.
 const previewValues = new Map()
 const studyStorage = isPreview ? {
@@ -752,6 +759,7 @@ if (isPreview) {
   $('#homeLink').removeAttribute('aria-label')
 
   $('#dailyOpen').hidden = true
+  $('[data-racing]').hidden = true
 }
 const bookPicker = $('#book')
 const shelf = $('#shelf')
