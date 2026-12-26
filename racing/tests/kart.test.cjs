@@ -43,7 +43,7 @@ test('内置题库四选一选项不重样，混合题型轮换，缺少插图�
   const custom = {en:'garden',zh:'花园'};
   assert.equal(K.questions([custom], W.packs[0].words, 'pic', W.art)[0].kind,'cn');
 });
-test('沿环路在每道知识门暂停，答题只接收一次，答对有加速，答错会降速，最后通过终点', () => {
+test('沿环路在每道知识门暂停，答题只接收一次，答对且跟读达标有加速，答错会降速，最后通过终点', () => {
   for (const hard of [false,true]) for (const count of [1,4,8,12]) {
     const {words}=W.packs[0],s=K.start(road,K.questions(words.slice(0,count),words,'mix',W.art),hard);
     let steps=0;
@@ -62,7 +62,7 @@ test('沿环路在每道知识门暂停，答题只接收一次，答对有加�
       assert.equal(s.attempts.length,i+1);
       tick(s);assert.equal(s.d,d);
       const speed=s.speed;
-      K.resume(s);
+      K.resume(s,ok?70:null);
       assert.equal(s.gate,i+1);
       assert.equal(s.phase,'running');
       if(ok)assert.ok(s.boost>0);
@@ -143,4 +143,25 @@ test('氮气超车触发推开动作，对手赛车之间也保持侧向间距',
   assert.ok(s.events.some(e=>e.type==='pass'));
   assert.ok(s.ai[0].vx>0&&s.boost>0);
   assert.ok(Math.abs(s.ai[1].x-s.ai[2].x)>2);
+});
+
+test('选对且跟读达 70 分才能获得一次加速，跳过、读错和无效分数均不加速',()=>{
+  for(const ok of [false,true])for(const score of [undefined,null,NaN,Infinity,'80',-1,0,69,69.9,70,100,101]){
+    const s=newRace();
+    while(s.phase==='running')tick(s);
+    s.boost=1;s.jet=.5;s.nitro=5;
+    const idx=s.level.gates[0].question.correctIndex;
+    const a=K.answer(s,ok?idx:(idx+1)%4,.5);
+    assert.equal(s.boost,0);assert.equal(s.jet,0);assert.equal(s.nitro,5);
+    const valid=ok&&Number.isFinite(score)&&score>=0&&score<=100;
+    const pass=valid&&score>=70;
+    K.resume(s,score);
+    assert.equal(a.score,valid?score:null);
+    assert.equal(s.boost>0,pass);assert.equal(s.jet,pass?.5:0);
+    assert.equal(s.nitro,pass?30:5);
+    assert.equal(s.events.filter(e=>e.type==='turbo'&&e.val==='answer').length,pass?1:0);
+    K.resume(s,100);
+    assert.equal(s.gate,1);assert.equal(s.nitro,pass?30:5);
+    assert.equal(a.score,valid?score:null);assert.equal(s.boost>0,pass);
+  }
 });

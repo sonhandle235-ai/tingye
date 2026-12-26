@@ -7,6 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const symbols={
   arrow:'M4 12h16m-7-7 7 7-7 7',down:'M5 9l7 7 7-7',
   today:'M4 5h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V6q0-1 1-1ZM7 3v4m10-4v4M3 10h18M9 15l2 2 4-4',
+  mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',
   sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 4q7 8 0 16',
   mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6l-6 6',
   settings:'M9 4l1-2h4l1 2 2 1 3 .1 2 4-2 2v2l2 2-2 4h-3l-2 1-1 2h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4h3zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
@@ -47,7 +48,7 @@ function cancelSpeech(){
   if(speech?.speaking||speech?.pending)speech.cancel();
 }
 function exitGame(){
-  cancelSpeech();
+  stopReading();cancelSpeech();
   A.dispose();
   parent.postMessage({type:'tingye-racing-exit'},hostOrigin);
 }
@@ -103,7 +104,7 @@ window.addEventListener('kart-audio-status',e=>{
 });
 let panelPressed=false;
 function show(type,title,html){
-  panelPressed=false;
+  panelPressed=false;$('#toast').hidden=true;
   view=type;panel.dataset.view=type;
   $('#title').innerHTML=title;content.innerHTML=html;
   $('#companion').hidden=!['question','feedback','result','progress','pause','review'].includes(type);
@@ -149,7 +150,13 @@ function refresh(){
   $('.packart').innerHTML=packArt(p);
   $('#miles').textContent=(track.length/1000).toFixed(2)+' km';
   for(const el of $$('[data-a=sound]')){el.innerHTML=icon(state.sound?'sound':'mute');el.title=state.sound?'关闭声音':'开启声音';el.setAttribute('aria-label',el.title)}
+  document.dispatchEvent(new Event('kart-settings'));
 }
+document.addEventListener('kart-music-choice',e=>{
+  state.music=e.detail===true;
+  if(state.music)state.sound=true;
+  A.configure(state);A.unlock();refresh();save();
+});
 const segment=(key,options,current=state[key])=>`<div class="seg">${Object.entries(options).map(([v,l])=>btn('set',l,String(current)===v?'active':'',key+'|'+v)).join('')}</div>`;
 function packsMenu(){
   show('packs',icon('book')+'选择词书',`<div class="grid">${packs().map(p=>btn('pack',`<span class="packart">${packArt(p)}</span><span>${esc(p.title)}<small>已学 ${p.words.filter(w=>stats(w).due).length} / ${p.words.length} 词</small></span>${p.id===state.id?icon('check'):''}`,p.id===state.id?'active':'',p.id)).join('')}</div>
@@ -164,7 +171,7 @@ function settings(){
     <h3>对手强度</h3>${segment('hard',{false:'竞速',true:'挑战'})}
     <h3>转向方式</h3>${segment('steering',{auto:'自动',stick:'触摸摇杆',arrows:'方向键'})}
     <h3>声音和画面</h3><div class="checks">${[['sound','声音总开关'],['music','背景音乐'],['effects','游戏音效'],['speak','自动读单词'],['reduce','减少晃动']].map(([k,v])=>`<label><input type="checkbox" data-pref="${k}" ${state[k]?'checked':''}>${v}</label>`).join('')}</div>
-    <p class="note">音乐从倒计时开始，答题时暂停。右上角的喇叭可随时静音。</p>
+    <p class="note">电脑可在首页播放配乐，比赛配乐从倒计时开始，答题时暂停。右上角的喇叭可随时静音。</p>
     <div class="row">${btn('packs','切换词书','secondary')}${btn('close','完成','primary')}</div>`);
 }
 function resetDay(){
@@ -190,7 +197,7 @@ function entries(words,results){
   return words.map((w,i)=>{
     const st=stats(w);
     return `<div class="entry"><div class="entryPic">${W.art(w.en)||icon('book')}</div><section><b>${esc(w.en)}</b> <em>${esc(w.ipa)}</em><div>${esc(w.zh)}</div>${example(w)}</section>
-      <span class="status ${results?results[i].ok?'good':'bad':st.review?'bad':st.ok?'good':''}">${results?results[i].ok?'正确':'错词':st.review?'待巩固':due(w)?'待复习':st.streak>=2?'已掌握':st.ok?'已学':'新词'}</span>${textBtn(w,i)}</div>`;
+      <span class="status ${results?results[i].ok?'good':'bad':st.review?'bad':st.ok?'good':''}">${results?results[i].ok?(Number.isFinite(results[i].score)?'跟读 '+results[i].score+' 分':'正确'):'错词':st.review?'待巩固':due(w)?'待复习':st.streak>=2?'已掌握':st.ok?'已学':'新词'}</span>${textBtn(w,i)}</div>`;
   }).join('');
 }
 function wordbook(review=false){
@@ -213,8 +220,9 @@ function help(){
   show('help',icon('game')+'玩法说明',`<div class="guide">
     <h3>在${route().name}跑完一圈</h3><p>${route().vehicle}会自动前进。按 ← → 或 A、D 转向，↓ 或 S 减速。转弯时往弯心靠，注意躲避路锥和对手。撞墙后松开方向键回正方向。</p>
     <h3>跳台转体</h3><p>冲上紫色跳台就会起飞。腾空后再按一次 Shift 或点「转体」，完成空中转体即可获得落地喷射。飞行途中仍能左右调整方向。</p>
-    <h3>漂移和星光冲刺</h3><p>转向时按住 Shift 漂移，持续半秒后松开可短暂加速。收集星币或漂移可以积攒星光。蓄满后按空格或点「冲刺」开启双喷。答对单词或经过蓝色箭头也能加速，加速中可以再开双喷。</p>
-    <h3>答对单词，冲刺出发</h3><p>到单词站时，全员暂停。看单词选图或选释义，点击或按 1–4 作答，按回车继续。错词会收进错词本。</p>
+    <h3>漂移和星光冲刺</h3><p>转向时按住 Shift 漂移，持续半秒后松开可短暂加速。收集星币或漂移可以积攒星光。蓄满后按空格或点「冲刺」开启双喷。经过蓝色箭头也能加速，加速中可以再开双喷。</p>
+    <h3>选对再跟读，满 ${K.passScore} 分加速</h3><p>点击选项或按 1–4 作答，选对立即回到赛道。想挑战加速，可以在选答案前点「开启跟读」，允许使用麦克风。本局每次选对后，读到 ${K.passScore} 分就会立即加速。跳过或未达标时正常行驶。错词会收入错词本，短暂复习后自动继续。</p>
+    <p>内置词在本机比对发音，不保存录音。导入的生词可以单独开启浏览器识别，音频可能发给浏览器的语音服务。分数只供练习参考。</p>
     <h3>切换模式</h3><p>回到首页，点「普通模式」或「圣诞模式」就能换赛道。选好的词书和学习记录两边通用，也能分别搭配日光和夜幕。</p>
     <h3>触屏转向</h3><p>左手左右拖动摇杆，拖得越远转得越急，松手回正。也能直接按住两端的箭头。右手可同时按住「漂移」或点「冲刺」。在「比赛设置」里可以切换摇杆和方向键。</p>
     <p>点右上角暂停或按 Esc 暂停。</p></div>
@@ -258,7 +266,7 @@ function release(){
   input.steer=0;input.drift=input.brake=input.trick=false;
 }
 function home(){
-  release();shut();A.idle(true);cancelSpeech();
+  stopReading();release();shut();A.idle(true);cancelSpeech();
   s=null;paused=false;scene?.mount(null);lastDraw=-1e6;
   $('#winter').hidden=!winter();$('#drive').hidden=true;$('#home').hidden=false;refresh();
 }
@@ -282,6 +290,7 @@ function begin(which='go'){
     return K.questions([word],origin?.words||lastPool,mode[i%mode.length],W.art)[0];
   });
   if(!state.bookChosen){state.bookChosen=true;save()}
+  stopReading();readingModes.clear();readingResult=null;
   s=K.start(track,list,state.hard);release();shut();paused=false;count=2.55;
   cancelSpeech();A.idle();A.race(winter(),true);A.cue('count');scene.mount(s);
   $('#winter').hidden=true;$('#home').hidden=true;$('#drive').hidden=false;
@@ -291,7 +300,7 @@ function begin(which='go'){
 }
 function pause(){
   if(!s||paused||s.phase==='done')return;
-  paused=true;release();A.idle(true);cancelSpeech();
+  paused=true;stopReading();release();A.idle(true);cancelSpeech();
   show('pause',icon('pause')+'比赛暂停',`<div class="paused"><p>${route().name}　·　已答 ${s.attempts.length} / ${s.level.gates.length} 词</p>
     ${btn('resume','继续比赛','primary')}${btn('restart','重新开始','secondary')}${btn('home','返回游戏首页','secondary')}
     ${parent!==window?btn('exit','退出并'+leave.title,'secondary'):''}</div>`);
@@ -303,18 +312,29 @@ function resume(){
   else if(s.phase==='feedback')feedback();
   else A.race(winter());
 }
+// 一局内分别记住本机跟读和浏览器识别的选择。未同意时不访问麦克风。
+const readingModes=new Map();
+let recording=null,autoTimer,readingResult=null;
+function stopReading(){
+  clearTimeout(autoTimer);
+  recording?.abort();
+  recording=null;
+}
 function ask(reopen=false){
   release();A.idle();
-  if(!reopen){selected=-1;started=performance.now()}
+  if(!reopen){selected=-1;started=performance.now();readingResult=null}
   const q=s.level.gates[s.gate].question,w=q.word,pic=q.kind==='pic',cn=q.kind==='en';
   library=[w];
   const answers=q.options.map((o,i)=>btn('answer',`<kbd>${i+1}</kbd>${pic?W.art(o.en):esc(cn?o.en:o.zh)}`,'ans'+(selected===i?' selected':''),i)).join('');
+  const method=KartSpeech.mode(w.en);
+  const tip=method==='browser'?'开启后语音可能发往浏览器服务商':method?'选对后跟读满 '+K.passScore+' 分加速':'选对后自动继续';
+  const toggle=method?`<button data-a="voice-mode" aria-pressed="${!!readingModes.get(method)}">${icon('mic')}${readingModes.get(method)?'跟读已开':'开启跟读'}</button>`:'';
   show('question',icon('book')+`单词站　${s.gate+1} / ${s.level.gates.length}${btn('pause',icon('pause')+' 暂停','smallPause')}`,
-   `<div class="ask"><div class="task">${pic?'选择对应的图片':cn?'选择对应的英文单词':'选择正确的中文释义'}</div>
+   `<div class="ask"><div class="clue"><div class="task">${pic?'选择对应的图片':cn?'选择对应的英文单词':'选择正确的中文释义'}</div>
    <div class="prompt"><strong>${esc(cn?w.zh:w.en)}</strong>${cn?'':textBtn(w,0)}</div>
-   ${cn?'':`<span class="ipa">${esc(w.ipa)}</span>`}
+   ${cn?'':`<span class="ipa">${esc(w.ipa)}</span>`}</div>
    <div class="answers ${pic?'pic':''}">${answers}</div>
-   <div class="tip">${icon('bolt')}答对加速 <span>点击选项或按数字键 1–4</span><button data-a="unknown">不认识</button></div></div>`);
+   <div class="tip">${icon('bolt')}${tip}${toggle}<button data-a="unknown">不认识</button></div></div>`);
   for(const [i,b] of $$('.ans').entries())b.setAttribute('aria-label',`选项 ${i+1} ${cn?q.options[i].en:q.options[i].zh}`);
   if(!cn&&!reopen)speak(w.en);
 }
@@ -322,22 +342,84 @@ function answer(i){
   if(!s||paused||s.phase!=='question'||!Number.isInteger(i)||i< -1||i>3)return;
   const a=K.answer(s,i,(performance.now()-started)/1000);
   if(!a)return;
-  logAnswer(a.question.word,a.ok);A.cue(a.ok?'right':'wrong');feedback();
-  if(!a.ok||a.question.kind==='en')speak(a.question.word.en);
+  cancelSpeech();
+  logAnswer(a.question.word,a.ok);
+  // 未开启跟读时，选对就在这次点击中回到赛道，不再显示第二个弹窗。
+  if(a.ok&&!readingModes.get(KartSpeech.mode(a.question.word.en))){
+    A.cue('right');
+    next();
+    if(a.question.kind==='en')speak(a.question.word.en);
+    return;
+  }
+  if(!a.ok)A.cue('wrong');
+  feedback();
+  if(!a.ok)speak(a.question.word.en);
 }
 function feedback(){
   const a=s.attempts.at(-1),q=a.question,w=q.word,o=q.options[a.index],pic=W.art(w.en),ok=a.ok;
   library=[w];deadline=performance.now()+230;
+  const explanation=`<div class="explain">${pic?`<div class="illustration">${pic}</div>`:''}<div><div class="prompt"><strong>${esc(w.en)}</strong>${textBtn(w,0)}</div><span class="ipa">${esc(w.ipa)}</span><h3>${esc(w.zh)}</h3></div></div>`;
+  const wrong=ok?'':`<div class="answerBody"><div class="reward bad">${a.index<0?'已加入错词本　·　听一遍读音':'已加入错词本　·　你选了 '+esc(q.kind==='en'?o.en:o.zh)}</div>
+   ${explanation}${example(w)}
+   <div class="row">${w.example&&w.translation?btn('listen',icon('sound')+'读例句','secondary'):''}${btn('next','自动继续','secondary autoContinue')}</div></div>`;
   show('feedback',icon(ok?'check':'review')+(ok?'回答正确':'再记一次')+btn('pause',icon('pause')+' 暂停','smallPause'),
-  `<div class="answerBody"><div class="reward ${ok?'good':'bad'}">${ok?'连对 '+s.combo+' 题　·　冲刺 '+Math.min(4,s.boost).toFixed(1)+' 秒':a.index<0?'已加入错词本　·　听一遍读音':'已加入错词本　·　你选了 '+esc(q.kind==='en'?o.en:o.zh)}</div>
-   <div class="explain">${pic?`<div class="illustration">${pic}</div>`:''}<div><div class="prompt"><strong>${esc(w.en)}</strong>${textBtn(w,0)}</div><span class="ipa">${esc(w.ipa)}</span><h3>${esc(w.zh)}</h3></div></div>
-   ${example(w)}
-   <div class="row">${w.example&&w.translation?btn('listen',icon('sound')+'读例句','secondary'):''}${btn('next',(ok?'加速出发':'继续比赛')+icon('fast'),'primary')}</div></div>`);
+    ok?`<div class="reading">${explanation}<section class="speech"><div role="status" aria-live="polite"></div><div class="row"></div></section></div>`:wrong);
+  if(!ok)reviewCountdown(2800);
+  else if(readingResult)showScore();
+  else readAloud();
+}
+function reviewCountdown(ms){
+  clearTimeout(autoTimer);
+  const button=$('.autoContinue');
+  button.innerHTML=`自动继续<i class="countdown" aria-hidden="true" style="animation-duration:${ms}ms"></i>`;
+  button.title='跳过复习，立即继续比赛';
+  autoTimer=setTimeout(next,ms);
+}
+function readingPanel(title,tip,action,ms=0,style=''){
+  clearTimeout(autoTimer);
+  const box=$('.speech');
+  box.dataset.state=style;
+  box.querySelector('[role=status]').innerHTML=`<b>${icon('mic')}${title}</b><p>${tip}</p>`;
+  box.querySelector('.row').innerHTML=(action?btn('record',action,'primary'):'')+
+    (action||!ms?btn('skip-reading','跳过','secondary'):'')+
+    (ms?`<i class="countdown" aria-hidden="true" style="animation-duration:${ms}ms"></i>`:'');
+  if(ms)autoTimer=setTimeout(next,ms);
+}
+function readAloud(){
+  if(view!=='feedback'||!s.attempts.at(-1).ok||recording)return;
+  const word=library[0].en,method=KartSpeech.mode(word);
+  if(!readingModes.get(method))return next();
+  stopReading();cancelSpeech();A.idle(true);readingResult=null;
+  const current=new AbortController();
+  recording=current;
+  readingPanel('准备跟读','请允许麦克风访问，看到提示后读出英文。','');
+  KartSpeech.listen(word,method,current.signal,()=>{
+    if(!current.signal.aborted)readingPanel('请读出英文',method==='local'?'正在听 · 本机评分，不保存录音':'正在听 · 使用浏览器语音识别','',0,'listening');
+  }).then(result=>{
+    if(current.signal.aborted||recording!==current)return;
+    recording=null;
+    if(['denied','unavailable','timeout','unsupported'].includes(result.status))readingModes.set(method,false);
+    readingResult=result;showScore();
+  });
+}
+function showScore(){
+  const {status,score}=readingResult;
+  // 达标后立即发车，分数随车显示。奖励和扣速统一由 KartRace.resume 处理。
+  if(status==='score'&&Number.isFinite(score)&&score>=K.passScore&&score<=100)return next();
+  const retry=status==='score'||status==='unclear';
+  const label=KartSpeech.mode(library[0].en)==='local'?'跟读参考分':'识别置信分';
+  const errors={unclear:'没听清',denied:'麦克风未授权',timeout:'授权超时',unavailable:'暂时无法收音',unsupported:'此浏览器不支持跟读'};
+  const title=status==='score'?label+' '+score:errors[status];
+  if(retry)readingPanel(title,'满 '+K.passScore+' 分加速。不重读将自动继续。','再读一次',2200,'retry');
+  else readingPanel(title,'已关闭跟读，自动继续比赛。','',1250);
 }
 function next(){
-  if(performance.now()<deadline||!s||paused||s.phase!=='feedback')return;
-  cancelSpeech();release();shut();K.resume(s);A.race(winter());last=performance.now();
-  hint(s.boost?'答对加速！':'继续加油！',.95);
+  if(!s||paused||s.phase!=='feedback')return;
+  const ok=s.attempts.at(-1).ok;
+  stopReading();cancelSpeech();release();shut();K.resume(s,readingResult?.score);
+  A.unlock();A.race(winter());last=performance.now();
+  hint(s.boost?'跟读 '+readingResult.score+' 分 · 加速！':ok?'回答正确！':'继续加油！',1.35,s.boost?'scored':'');
+  hud();
 }
 const format=sec=>[Math.floor(sec/60),Math.floor(sec%60)].map(n=>('0'+n).slice(-2)).join(':')+'.'+Math.floor(sec*10)%10;
 function finish(){
@@ -395,7 +477,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
   A.unlock();
-  if(!['answer','say','listen','turbo','sound'].includes(a))A.cue('click');
+  if(!['answer','say','listen','turbo','sound','record','skip-reading'].includes(a))A.cue('click');
   switch(a){
     case 'go':case 'restart':case 'retry':case 'due':case 'miss':begin(a);break;
     case 'greet':{
@@ -432,9 +514,31 @@ document.addEventListener('click',e=>{
     case 'turbo':ignite();break;
     case 'answer':answer(+id);break;
     case 'unknown':answer(-1);break;
-    case 'say':speak(library[id].en,true);break;
-    case 'listen':speak(library[0].example,true);break;
-    case 'next':next();break;
+    case 'voice-mode':{
+      const method=KartSpeech.mode(library[0].en);
+      if(!method)return;
+      const on=!readingModes.get(method);
+      readingModes.set(method,on);
+      b.setAttribute('aria-pressed',String(on));
+      b.innerHTML=icon('mic')+(on?'跟读已开':'开启跟读');
+      const note=method==='browser'?'本局选对后使用浏览器识别，语音可能发送给服务商。':'本局选对后开启麦克风，在本机评分，不保存录音。';
+      notice(on?note:'已关闭本局自动跟读');
+      break;
+    }
+    case 'record':readAloud();break;
+    case 'skip-reading':case 'next':
+      if(performance.now()>=deadline)next();
+      break;
+    case 'say':{
+      if(view==='feedback'){
+        if(s.attempts.at(-1).ok){
+          stopReading();
+          readingPanel('听一遍发音','听完后可以再试一次。','重新跟读',5000);
+        }else reviewCountdown(4200);
+      }
+      speak(library[id].en,true);break;
+    }
+    case 'listen':reviewCountdown(8500);speak(library[0].example,true);break;
     case 'import':importMenu();break;
     case 'file':$('#upload').click();break;
     case 'add':{
@@ -562,7 +666,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(view==='feedback'){
-    if((k==='Enter'||c==='Space')&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)next()}
+    if((k==='Enter'||c==='Space')&&!e.target.closest('button')){e.preventDefault();if(!e.repeat&&performance.now()>=deadline&&!s.attempts.at(-1).ok)next()}
     return;
   }
   if(['ArrowLeft','ArrowRight','KeyA','KeyD','ArrowDown','KeyS','ShiftLeft','ShiftRight','Space'].includes(c)){
@@ -575,13 +679,24 @@ document.addEventListener('keyup',e=>{if(keys.delete(e.code))controls()});
 window.addEventListener('blur',()=>{release();if(s&&s.phase==='running')pause()});
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)return;
-  if(s&&s.phase==='running')pause();
+  if(s&&['running','feedback','question'].includes(s.phase))pause();
   else{A.idle(true);cancelSpeech()}
 });
+window.addEventListener('pagehide',stopReading);
 const map=$('#map').getContext('2d'),outline=new Path2D();
 const xy=d=>{const p=track.at(d);return [p.x*.775/track.scale+53,p.z*.775/track.scale+285]};
 for(let d=0;d<track.length;d+=3)outline.lineTo(...xy(d));
 outline.closePath();
+const mapBase=document.createElement('canvas');
+mapBase.width=map.canvas.width;mapBase.height=map.canvas.height;
+const base=mapBase.getContext('2d');
+base.lineJoin='round';
+for(const [width,color] of [[22,'#261850b5'],[10,'#faffff']]){
+  base.lineWidth=width;base.strokeStyle=color;base.stroke(outline);
+}
+const rampDots=track.ramps.map(r=>({d:r.d,point:xy(r.d)}));
+map.lineJoin='round';map.strokeStyle='#faffff';
+let lastHud=0;
 function hud(){
   $('#speed').textContent=Math.round(s.speed*3.6);
   $('#place strong').textContent=s.rank;$('#elapsed').textContent=format(s.time);
@@ -625,21 +740,21 @@ function hud(){
       line=onPad?'准备起飞！':'跳台 '+Math.ceil(nextRamp.d-s.d)+' m';
       aux=matchMedia('(pointer:coarse)').matches?'腾空后点「转体」':'腾空后按 Shift';
     }
+    // 部分单词站紧邻跳台，合并提示，避免分数被起跳倒计时遮住。
+    if(t<=flashUntil&&$('#hint').classList.contains('scored'))aux=$('#hint').textContent+'　'+aux;
     action.querySelector('b').textContent=line;
     action.querySelector('span').textContent=aux;
   }
   $('#hint').hidden=showFlight;
-  if(t>flashUntil)$('#hint').textContent='';
+  if(t>flashUntil&&$('#hint').textContent)$('#hint').textContent='';
   const left=s.level.gates[s.gate]?.z-s.d;
   const upcoming=$('#upcoming');
   upcoming.hidden=showFlight||!((left>0&&left<59)||(s.gate===s.level.gates.length&&track.finish-s.d<98));
   if(!upcoming.hidden)upcoming.textContent=left>0?'单词站  '+Math.ceil(left)+' m':'冲线  '+Math.ceil(Math.max(0,track.finish-s.d))+' m';
-  map.clearRect(0,0,346,390);map.lineJoin='round';
-  for(const [width,color] of [[22,'#261850b5'],[10,'#faffff']]){
-    map.lineWidth=width;map.strokeStyle=color;map.stroke(outline);
-  }
-  for(const r of track.ramps){
-    const [x,y]=xy(r.d);map.fillStyle=r.d>s.d?'#ffbe3e':'#a08eda';
+  map.clearRect(0,0,mapBase.width,mapBase.height);
+  map.drawImage(mapBase,0,0);
+  for(const r of rampDots){
+    const [x,y]=r.point;map.fillStyle=r.d>s.d?'#ffbe3e':'#a08eda';
     map.lineWidth=3;map.beginPath();map.moveTo(x,y-12);map.lineTo(x+10,y+8);map.lineTo(x-10,y+8);map.closePath();map.fill();map.stroke();
   }
   for(const [i,car] of [...s.ai,s].entries()){
@@ -666,7 +781,7 @@ function events(){
 }
 function frame(now){
   const dt=Math.max(0,Math.min(.083,(now-(last||now))/1000));last=now;
-  if(!paused&&(!s||s.phase==='running')&&!document.hidden){
+  if(!paused&&!panel.open&&(!s||s.phase==='running')&&!document.hidden){
     t+=dt;
     if(s&&count>0){
       const prev=Math.ceil(count);count=Math.max(0,count-dt);
@@ -683,9 +798,10 @@ function frame(now){
       for(let left=dt;left>0;left-=1/120)K.tick(s,Math.min(left,1/120),input);
       input.trick=false;
       if(prev<100&&s.nitro>=100){A.cue('ready');hint('星光已满，可以冲刺！',1)}
+      const changed=s.events.length>0;
       events();
-
-      hud();
+      // 控件和物理每帧更新，触屏仪表盘及地图最多每 50 ms 刷新一次，事件即时刷新。
+      if(changed||!touchLayout.matches||now-lastHud>=50){hud();lastHud=now}
     }
     if(s||now-lastDraw>=(state.reduce?500:40)){
       scene.render(t,dt,state.reduce);lastDraw=now;

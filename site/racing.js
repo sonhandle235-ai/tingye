@@ -20,7 +20,8 @@
     const frame = document.createElement('iframe')
     frame.id = 'racingFrame'
     frame.title = '听页 · 单词飞车'
-    frame.allow = 'autoplay; fullscreen'
+    // Explicit self also works for local files in Chrome's embedded player.
+    frame.allow = "autoplay; fullscreen; microphone 'self'"
     frame.src = link.href
 
     // Rotate the frame itself when native locking is unavailable (e.g. iPhone).

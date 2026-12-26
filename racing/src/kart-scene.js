@@ -18,7 +18,7 @@ function locate(obj,p,angle=0){
   obj.rotation.set(p.slope,-p.yaw+angle,0,'YXZ');
   return obj;
 }
-function batch(parent,models){
+function batch(parent,models,instances=0){
   const v=new V(),n=new T.Matrix3();
   const p=[],normal=[],color=[],idx=[],light=[];
   for(const model of models){
@@ -47,7 +47,8 @@ function batch(parent,models){
     shader.vertexShader='attribute float lamp;varying float glow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n glow=lamp;');
     shader.fragmentShader='varying float glow;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=glow*vec3(1.0,.51,.115);');
   };
-  const m=mesh(parent,geo,material);
+  const m=instances?new T.InstancedMesh(geo,material,instances):new T.Mesh(geo,material);
+  parent.add(m);
   m.castShadow=m.receiveShadow=true;
   return m;
 }
@@ -66,6 +67,7 @@ function sky(scene){
           c=mix(c,vec3(.365,.425,.98),smoothstep(.04,.42,y));
           moonlight=mix(vec3(.58,.414,.78),vec3(.09,.067,.26),smoothstep(-.09,.28,y));
         }
+        if(night<.5){gl_FragColor=vec4(c,1.);return;}
         vec2 st=vec2(atan(dir.x,dir.z),asin(y))*53.;
         float star=fract(sin(dot(floor(st),vec2(12.9898,78.233)))*43758.5453);
         float wave=.23+.04*sin(dir.x*.008+dir.z*.01);
@@ -230,8 +232,10 @@ function buildRoad(scene,track,winter=true){
       if(i%2===0)lamps.push([x,y-.1,.13,.137]);
     }
     mesh(arch,new T.TubeGeometry(new T.CatmullRomCurve3(cord),96,.036,5,false),lit(0x125453));
-    const bulb=new T.SphereGeometry(.104,10,8),warm=basic(0xffdf82);
-    for(const [x,y,z] of lamps)mesh(arch,bulb,warm,x,y,z).scale.y=1.36;
+    const bulbs=new T.InstancedMesh(new T.SphereGeometry(.104,10,8),basic(0xffdf82),lamps.length);
+    const matrix=new T.Matrix4().makeScale(1,1.36,1);
+    lamps.forEach(([x,y,z],i)=>bulbs.setMatrixAt(i,matrix.setPosition(x,y,z)));
+    arch.add(bulbs);
     illuminate=TingyeWinter.lights(arch,lamps);
   }
   box(arch,18.6,.15,1,white,0,5.96,0);
@@ -261,24 +265,64 @@ function buildRoad(scene,track,winter=true){
   }
   return illuminate;
 }
-function world(scene,track,winter=true){
+// 触屏设备只合并一次同类装饰。每帧复用矩阵和包围球，视野变化时才更新实例缓冲。
+function sceneryInstances(scene,props,placements){
+  const groups=[];
+  for(const [name,matrices] of placements){
+    const model=batch(scene,[props[name]],matrices.length);
+    model.geometry.computeBoundingSphere();
+    model.frustumCulled=false;
+    model.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    const bounds=matrices.map(matrix=>model.geometry.boundingSphere.clone().applyMatrix4(matrix));
+    groups.push({model,matrices,bounds,visible:[]});
+  }
+  const view=new T.Frustum(),projection=new T.Matrix4(),horizon=new T.Plane();
+  return (camera,fog)=>{
+    camera.updateMatrixWorld();
+    view.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    // FogExp2 用相机空间深度计算浓度。包围球整体被雾遮挡 99% 后省略绘制。
+    camera.getWorldDirection(horizon.normal);
+    horizon.constant=-horizon.normal.dot(camera.position)-Math.sqrt(Math.log(100))/fog.density;
+    for(const {model,matrices,bounds,visible} of groups){
+      let count=0,changed=false;
+      for(let i=0;i<matrices.length;i++){
+        if(!view.intersectsSphere(bounds[i])||horizon.distanceToSphere(bounds[i])>0)continue;
+        if(visible[count]!==i){
+          model.setMatrixAt(count,matrices[i]);visible[count]=i;changed=true;
+        }
+        count++;
+      }
+      model.visible=count>0;model.count=count;
+      if(changed)model.instanceMatrix.needsUpdate=true;
+    }
+  };
+}
+function world(scene,track,winter,mobile){
   const props=winter?makeCoastProps():makeSummerProps(),data=new Map(),glow=[];
+  const placements=new Map(),transform=new T.Object3D();
   let seed=2027,landmarks=true;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  function add(m,x,y,z,scale=1,a=0){
+  function add(source,x,y,z,scale=1,a=0){
     if(landmarks){x*=track.scale;z*=track.scale}
-    const key=Math.floor(x/48)+','+Math.floor(z/48);
-    if(!data.has(key))data.set(key,[]);
+    const name=typeof source==='string'?source:null;
+    const m=name?(mobile?transform:props[name].clone()):source;
     m.position.set(x,y,z);m.rotation.y=a;
     if(Array.isArray(scale))m.scale.set(...scale);else m.scale.setScalar(scale);
-    if(winter&&m.name==='palm'){
+    if(winter&&name==='palm'){
       glow.push([x,y+scale*7.23,z,.358*scale]);
       for(let i=0;i<4;i++){
         const sa=a+i*PI/2;
         glow.push([x+scale*2*Math.sin(sa),y+scale*1.514,z+scale*2*Math.cos(sa),.13*scale]);
       }
-    }else if(winter&&m.name==='light')glow.push([x,y+scale*15,z,scale*.93]);
-    data.get(key).push(m);return m;
+    }else if(winter&&name==='light')glow.push([x,y+scale*15,z,scale*.93]);
+    if(mobile&&name){
+      if(!placements.has(name))placements.set(name,[]);
+      m.updateMatrix();placements.get(name).push(m.matrix.clone());
+    }else{
+      const key=Math.floor(x/48)+','+Math.floor(z/48);
+      if(!data.has(key))data.set(key,[]);
+      data.get(key).push(m);
+    }
   }
   const stone=new T.IcosahedronGeometry(1,1);
   function hill(x,z,s,y=-4){
@@ -292,15 +336,15 @@ function world(scene,track,winter=true){
   }
   for(const [x,z,s] of [[-69,-58,19],[78,-67,21],[138,-217,26],[269,-102,22],[53,-184,18],[167,118,27],[331,51,23],[-44,-225,37],[228,-341,31],[-54,52,28]]){
     hill(x,z,s);
-    add(props.palm.clone(),x+5,-4+s*.44,z+4,1.6,rand()*TAU);
-    add(props.pine.clone(),x-4,-4+s*.44,z-4,1.5,rand()*TAU);
+    add('palm',x+5,-4+s*.44,z+4,1.6,rand()*TAU);
+    add('pine',x-4,-4+s*.44,z-4,1.5,rand()*TAU);
   }
-  for(const [x,z,s] of [[136,-217,1.25],[331,52,1.5]])add(props.light.clone(),x,4.88,z,s);
+  for(const [x,z,s] of [[136,-217,1.25],[331,52,1.5]])add('light',x,4.88,z,s);
   for(const [x,z] of [[-26,-46],[-37,-70],[46,-37],[146,-126],[8,-230],[264,24],[194,128],[287,-181],[-35,18]]){
-    add(props.boat.clone(),x,-2.66,z,1+rand()*.42,rand()*TAU);
+    add('boat',x,-2.66,z,1+rand()*.42,rand()*TAU);
   }
   for(const [x,z,y,s] of [[-16,-121,10,1.22],[50,-133,27,1.4],[74,-242,22,1.4],[243,-229,25,1.3],[201,98,32,2],[-104,-8,28,1.65],[129,35,26,1.25]]){
-    add(props.balloon.clone(),x,y,z,s,rand()*TAU);
+    add('balloon',x,y,z,s,rand()*TAU);
   }
   landmarks=false;
   for(let d=0;d<track.length;d+=6){
@@ -309,7 +353,7 @@ function world(scene,track,winter=true){
     for(const side of [-1,1]){
       const put=(type,x,s=1,angle=rand()*TAU)=>{
         const p=track.at(d,side*x,-.12);
-        add(props[type].clone(),p.x,p.y,p.z,s,-p.yaw+angle);
+        add(type,p.x,p.y,p.z,s,-p.yaw+angle);
       };
       if(d%12===0&&d!==12||d===18){
         const k=(d/12+(side<0?0:2))%5;
@@ -334,7 +378,7 @@ function world(scene,track,winter=true){
     }
   }
   for(const [d,x,name,scale] of [[29,-11,'palm',1.1],[52,-13,'light',.55],[34,12,'palm',1.18],[64,12,'house',1.06],[83,12,'house',1],[102,12,'palm',1.1]]){
-    const p=track.at(d,x);add(props[name].clone(),p.x,p.y-.14,p.z,scale,-p.yaw-(name==='house'?.75:.05));
+    const p=track.at(d,x);add(name,p.x,p.y-.14,p.z,scale,-p.yaw-(name==='house'?.75:.05));
   }
   for(const a of data.values())batch(scene,a);
   const seaTex=texture(1024,1024,(c,w,h)=>{
@@ -347,7 +391,8 @@ function world(scene,track,winter=true){
   });
   seaTex.wrapS=seaTex.wrapT=T.RepeatWrapping;seaTex.repeat.set(22,22);
   const sea=mesh(scene,plane,basic(0xffffff,{map:seaTex}),135,-2.64,-113);sea.scale.set(1300,1300,1);sea.rotation.x=-PI/2;
-  return {sea,villageLights:winter?TingyeWinter.lights(scene,glow,.87):()=>{}};
+  return {sea,villageLights:winter?TingyeWinter.lights(scene,glow,.87):()=>{},
+    updateScenery:mobile?sceneryInstances(scene,props,placements):null};
 }
 
 function makeItems(parent){
@@ -391,6 +436,7 @@ function effects(scene,track,camera){
       for(let j=0;j<26;j++)spawn(s,side*.86,.43,Math.random()*1.6-.8,[0xffc631,0x98efff,0xffec85,0xffffff][j%4]);
     },
     update(dt){
+      if(!arr.length)return;
       while(arr.length>96)arr.shift();
       for(let i=arr.length-1;i>=0;i--){
         let a=arr[i];a.t-=dt;
@@ -405,16 +451,18 @@ function effects(scene,track,camera){
   };
 }
 window.KartScene=function(canvas,track,initialWinter=true){
+  const mobile=window.navigator?.maxTouchPoints>0||!!window.matchMedia?.('(any-pointer:coarse)').matches;
   const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(54,1,.1,540);
   const sun=new T.DirectionalLight(0xfff2db,2.12);
   const ambient=new T.HemisphereLight(0xf8fbff,0xffebeb,1.92);
   scene.add(ambient,sun,sun.target);
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
+  // 触屏比赛保留车底投影，省去每帧重绘整条赛道的阴影贴图。
+  sun.castShadow=!mobile;sun.shadow.mapSize.set(1536,1536);
   Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:95});
   sun.shadow.normalBias=.025;sun.shadow.bias=-.00024;sun.shadow.camera.updateProjectionMatrix();
-  scene.fog=new T.FogExp2(0xb0edfc,.0062);
+  scene.fog=new T.FogExp2(0xb0edfc,mobile?.0071:.0062);
   const skyAt=sky(scene);
   const jumpLights=buildSleighJumps(scene,track);
 
@@ -431,6 +479,11 @@ window.KartScene=function(canvas,track,initialWinter=true){
     shade.rotation.x=-PI*.5;shade.scale.set(winter?2.63:3.03,winter?3.85:3.72,1);
     return {base,body,shade};
   }
+  function playerVehicle(winter,lowDetail){
+    const actor=vehicle(winter,winter?0xe20d32:0x7654eb,7,lowDetail);
+    if(winter)actor.fairyLights=TingyeWinter.lights(actor.body,actor.body.userData.lights,.76);
+    return actor;
+  }
 
   // 对手加速时亮起短尾焰。
   const plumes=texture(128,256,(c,w,h)=>{
@@ -443,6 +496,8 @@ window.KartScene=function(canvas,track,initialWinter=true){
   // 首次进入相应赛道才建立道路、对手和粒子池。两套外观共用镜头和渲染器。
   function makeCourse(winter){
     const group=new T.Group();
+    // 追车视角下用精简车模，车库近景仍保留高清细节和表情。
+    const driver=mobile?playerVehicle(winter,true):kit.player;
     const bots=[vehicle(winter,0x05b8bf,2,true),vehicle(winter,0xf9a325,5,true),vehicle(winter,winter?0x7654eb:0xff657b,9,true)];
     for(const b of bots){
       group.add(b.base);
@@ -452,11 +507,11 @@ window.KartScene=function(canvas,track,initialWinter=true){
         fan.rotation.x=-PI*.5;fan.scale.set(winter?1.04:.72,2.74,1);
       }
     }
-    const {sea,villageLights}=world(group,track,winter);
+    const scenery=world(group,track,winter,mobile);
     const archLights=buildRoad(group,track,winter);
-    const snow=winter?TingyeWinter.flakes(group,true):null;
+    const snow=winter?TingyeWinter.flakes(group,true,mobile):null;
     const trail=makeSleighTrail(group,track,winter);
-    return {group,bots,sea,villageLights,archLights,snow,trail};
+    return {group,bots,driver,...scenery,archLights,snow,trail};
   }
   const stars=new T.Group();stars.visible=false;
   const starTex=texture(128,128,c=>{
@@ -479,7 +534,7 @@ window.KartScene=function(canvas,track,initialWinter=true){
   const fill=new T.HemisphereLight(0xfffcff,0xe2dbff,2.22);
   const key=new T.DirectionalLight(0xfff6ed,2.15),rim=new T.DirectionalLight(0xdad0ff,.94);
   key.position.set(-3,6,4);rim.position.set(1,4,-6);
-  key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+  key.castShadow=true;key.shadow.mapSize.setScalar(mobile?512:1024);
   Object.assign(key.shadow.camera,{left:-2.3,right:2.3,bottom:-2.3,top:2.3,near:.4,far:14});
   key.shadow.camera.updateProjectionMatrix();key.shadow.bias=-.0003;key.shadow.normalBias=.012;
   gallery.add(fill,key,rim);
@@ -508,13 +563,12 @@ window.KartScene=function(canvas,track,initialWinter=true){
     }
     winter=next;
     if(!kits.has(winter)){
-      const actor=vehicle(winter,winter?0xe20d32:0x7654eb,7);
+      const actor=playerVehicle(winter,false);
       const display=new T.Group();
       const props={player:actor,display};
       if(winter){
         props.flurry=TingyeWinter.flakes(display,false);
         props.displayLights=TingyeWinter.lights(display,makeSnowDisplay(display));
-        props.fairyLights=TingyeWinter.lights(actor.body,actor.body.userData.lights,.76);
       }
       kits.set(winter,props);
     }
@@ -541,15 +595,33 @@ window.KartScene=function(canvas,track,initialWinter=true){
     scene.fog.color.set(winter?(night?0x60569a:0xd5dcff):(night?0x65559a:0xc4e4ff));
     course?.sea.material.color.set(winter?(night?0x5b60b1:0xdbf7ff):(night?0x6b50a7:0xcfffff));
   }
+  // 比赛时 HUD 频繁变化。只在画布实际变化或主动刷新时读取布局。
+  let sizeDirty=true,compact=false,sampleTime=0,sampleFrames=0;
+  // 仅在比赛时持续低于约 28 帧才再降低一档分辨率，避免单帧卡顿或切屏触发。
+  // 同一场比赛只切换一次，仪表盘和答题界面始终以原生分辨率显示。
+  function fitPerformance(dt){
+    if(!mobile||!race||compact||!dt||race.phase!=='running')return;
+    sampleTime+=dt;sampleFrames++;
+    if(sampleTime<1.6)return;
+    if(sampleFrames/sampleTime<28){compact=true;sizeDirty=true}
+    sampleTime=sampleFrames=0;
+  }
+  const sizeObserver=window.ResizeObserver&&new ResizeObserver(()=>{sizeDirty=true});
+  sizeObserver?.observe(canvas);
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
-    if(w===screen.w&&h===screen.h)return;
-    screen={w,h};
-    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.85,Math.sqrt(3200000/(w*h))));
-    renderer.setSize(w,h,false);camera.aspect=w/h;
+    if(!w||!h)return;
+    sizeDirty=false;
+    const ratio=Math.min(devicePixelRatio||1,compact?1:mobile?1.35:1.85,
+      Math.sqrt((compact?620000:mobile?900000:3200000)/(w*h)));
+    if(w===screen.w&&h===screen.h&&ratio===screen.ratio)return;
+    screen={w,h,ratio};
+    renderer.setDrawingBufferSize(w,h,ratio);camera.aspect=w/h;
   }
   function mount(s){
     race=s;pieces.clear();fx.clear();zoom=take=0;
+    sampleTime=sampleFrames=0;
+    if(compact){compact=false;sizeDirty=true}
     if(s){
       if(!kit.course)kit.course=makeCourse(winter);
       course=kit.course;
@@ -557,6 +629,10 @@ window.KartScene=function(canvas,track,initialWinter=true){
       lighting=undefined;
     }
     course?.trail.clear();
+    const next=s?course.driver:kit.player;
+    if(player!==next){
+      player.base.removeFromParent();player=next;player.base.add(stars);
+    }
     (s?scene:gallery).add(player.base);
     player.shade.position.y=.027;player.shade.material.opacity=1;
     player.shade.rotation.x=-PI*.5;
@@ -575,7 +651,9 @@ window.KartScene=function(canvas,track,initialWinter=true){
   }
   const target=new V(),sunOffset=new V(18,36,-21),eye=new V();
   function render(t,dt,reduce=false){
-    resize();
+    fitPerformance(dt);
+    if(sizeDirty||!sizeObserver||!dt)resize();
+    if(!screen.w)return;
     const s=race,aspect=camera.aspect,portrait=aspect<.99;
     const night=document.documentElement.dataset.look==='A';
     setTheme(night);
@@ -595,7 +673,7 @@ window.KartScene=function(canvas,track,initialWinter=true){
         backdrop(screen.w,screen.h,night);
         kit.flurry(t,reduce,renderer.getPixelRatio(),screen.w,screen.h);
         kit.displayLights(reduce?0:t,night,canvas.height);
-        kit.fairyLights(reduce?0:t,night,canvas.height);
+        player.fairyLights(reduce?0:t,night,canvas.height);
       }
       target.set(0,winter?1.148:.975,0);camera.lookAt(target);
       camera.fov=360/PI*Math.atan((winter?4.42:3.98)*screen.h/(2*camera.position.distanceTo(target)*area.width));
@@ -621,7 +699,11 @@ window.KartScene=function(canvas,track,initialWinter=true){
       player.body.userData.drive(t,s.steer,s.speed);
       course.trail.update(s,dt,player.body,reduce,night);
       for(const a of s.ai){
-        const rival=course.bots[a.id];locate(rival.base,track.at(a.d,a.x));
+        const rival=course.bots[a.id];
+        // 身后的对手离开视野后跳过姿态和动画更新。
+        rival.base.visible=a.d>s.d-(Math.abs(a.x-s.x)<2.1?2.3:3.4)&&a.d<s.d+160&&a.d<track.finish+34;
+        if(!rival.base.visible)continue;
+        locate(rival.base,track.at(a.d,a.x));
         pose(rival,a);
         rival.body.rotation.y=-a.vx*.037+a.swerve;
         rival.body.position.y+=Math.abs(a.swerve)*.38;
@@ -629,8 +711,6 @@ window.KartScene=function(canvas,track,initialWinter=true){
         rival.exhaust.visible=a.boost>0;
         rival.exhaust.scale.z=reduce?1:1+.057*Math.cos(t*38+a.id);
         rival.body.userData.drive(t,a.vx*.1,a.speed);
-        // 选手身后的对手离开视野后隐藏，避免遮挡追车镜头。
-        rival.base.visible=a.d>s.d-(Math.abs(a.x-s.x)<2.1?2.3:3.4)&&a.d<s.d+160&&a.d<track.finish+34;
       }
       s.items.forEach((o,i)=>{
         const model=pieces.children[i];
@@ -674,11 +754,12 @@ window.KartScene=function(canvas,track,initialWinter=true){
     sun.position.copy(sun.target.position).add(sunOffset.set(18,36,s?-21:23));
     const {sea,villageLights,archLights,snow}=course;
     skyAt(camera,t,night,winter);sea.material.map.offset.x=t*.007;
-    kit.fairyLights?.(reduce?0:t,night,canvas.height);
+    player.fairyLights?.(reduce?0:t,night,canvas.height);
     villageLights(reduce?0:t,night,canvas.height);
     snow?.(t,reduce,renderer.getPixelRatio(),screen.w,screen.h);
     jumpLights(t,night,reduce);
     archLights(reduce?0:t,night,canvas.height);
+    course.updateScenery?.(camera,scene.fog);
     renderer.render(scene,camera);
   }
   return {mount,render,setSeason,greet:time=>{greetAt=time},hit:(s,side)=>fx.hit(s,side)};

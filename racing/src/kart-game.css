@@ -353,7 +353,6 @@ textarea{margin-top:.78em;resize:vertical}
 .ans.selected,.ans:focus-visible{background:var(--pale);border-color:var(--p);box-shadow:0 0 0 2px var(--p)}
 @media(hover:hover){.ans:hover{border-color:var(--p);box-shadow:0 4px 14px #6744ec22}}
 .tip{font-size:.88em;gap:.38em;color:var(--p)}
-.tip span{margin-left:1em;color:var(--soft)}
 .reward{display:inline-block;padding:.5em 1.3em;font-size:1em;overflow-wrap:anywhere;max-width:100%}
 .explain{justify-content:center;gap:1.72em;flex-wrap:wrap;margin:1.28em 0}
 .illustration svg{display:block;width:7.2em}
@@ -367,13 +366,11 @@ textarea{margin-top:.78em;resize:vertical}
   .answers.pic{grid-template-columns:1fr 1fr}.answers{gap:.78em}
   .ans>svg{height:min(24vw,15vh)}
   .explain{gap:.9em}.illustration svg{width:6em}
-  .tip span{display:none}
   .metrics b{font-size:1.27em}
 }
 @media(max-height:540px) and (min-aspect-ratio:1/1){
   dialog{--gap:12px;font-size:13px}
   dialog>header{padding:.5em 1.3em}
-  #panel[data-view=question]{width:78vw}
   .answers{gap:.65em;margin:1em auto}
   .answers.pic{grid-template-columns:repeat(4,1fr)}.ans{min-height:3.7em}
   .ans>svg{height:21vh}
@@ -390,13 +387,6 @@ textarea{margin-top:.78em;resize:vertical}
 @media(max-height:530px){#upcoming{top:calc(3vh + 3.6em)}#hint:not(.keys){top:32%}}
 @media (max-aspect-ratio:99/100){.speedbox>span{margin-bottom:.26em}#upcoming{top:calc(max(env(safe-area-inset-top),2.3vh) + 3.4em)}}
 
-
-@media(max-height:420px) and (min-aspect-ratio:1/1){
-  #panel[data-view="question"]>header{padding-block:.3em}
-  #panel[data-view="question"] #content{padding-block:.7em}
-  .ask .answers{margin:.66em auto}
-  .tip button{padding:.3em .68em}
-}
 
 #companion{width:4.95em;margin:-.33em 0 -.84em -.52em;align-self:end;overflow:hidden}
 #companion:not([hidden])+h2>svg{display:none}
@@ -519,3 +509,106 @@ textarea{margin-top:.78em;resize:vertical}
   #seasons{margin-top:1.18em}
 }
 @media(prefers-reduced-motion:reduce){#seasons::before{transition:none}}
+/* 大厅配乐按钮只在精细指针设备上由 kart-lobby 显示。 */
+#musicToggle{font-size:1em;min-height:2.7em;padding:0 1em;white-space:nowrap;color:var(--p);background:var(--glass);border:1px solid var(--stroke);border-radius:2em;box-shadow:var(--cast)}
+#musicToggle[aria-pressed=true]{color:white;background:var(--purple);border-color:transparent}
+@media(max-aspect-ratio:6/5){
+  .homefoot{gap:1em}
+  .homefoot .shortcuts{display:none}
+}
+@media(max-width:420px){
+  #musicToggle{padding:0 .6em}
+  .profile .trackbar{width:9vw}
+}
+.tip button{min-height:38px}
+.tip [aria-pressed=true]{background:var(--purple);color:white}
+.tip button+button{margin-left:.35em}
+.reading{text-align:center}
+.reading .explain{margin:0 auto 1em}
+.speech{background:var(--pale);border-radius:1.1em;padding:1.15em;position:relative;overflow:hidden}
+.speech b{color:var(--p);display:flex;gap:.45em;align-items:center;justify-content:center;font-size:1.35em;font-variant-numeric:tabular-nums}
+.speech p{margin-top:.6em;font-size:.92em;color:var(--soft)}
+.speech .row{margin-top:1em;padding:0;flex-wrap:nowrap}
+.speech .row button{flex:0 1 auto;min-width:7em}
+.autoContinue{position:relative;overflow:hidden;color:var(--p);background:var(--pale)}
+#hint.scored{color:#fff177}
+.speech[data-state=listening] b svg{animation:listen 1s ease-in-out infinite alternate}
+@keyframes listen{to{opacity:.48;transform:scale(1.12)}}
+.countdown{position:absolute;bottom:0;height:4px;left:0;right:0;background:currentColor;color:var(--p);transform-origin:left;animation:depart linear forwards}
+@keyframes depart{to{transform:scaleX(0)}}
+@media(any-pointer:coarse){
+  dialog::backdrop{backdrop-filter:none;background:#15122594}
+  .ans kbd{display:none}
+  #air{animation:none;mask-image:none;background:radial-gradient(ellipse,transparent 56%,#2efbff69)}
+  #air:before{display:none}
+  .jet #air.on{box-shadow:none;background:radial-gradient(ellipse,transparent 54%,#ffaa488c)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  /* 浏览器工具栏变化时以 iframe 的实际可用高度计算，极长的自定义题保留滚动。 */
+  dialog{--gap:clamp(10px,3.6vh,18px);font-size:clamp(13px,1.7vw,16px);max-height:94dvh;border-radius:1.35em}
+  dialog>header{padding:.24em 1.1em}
+  dialog h2{font-size:1.14em}
+  .smallPause{font-size:.8em;min-height:34px;padding:.42em .96em}
+  #panel:is([data-view=question],[data-view=feedback]){width:min(88vw,830px)}
+  #panel:is([data-view=question],[data-view=feedback]) #content{padding:var(--gap) 1.15em}
+  .ask,.reading,.answerBody{display:grid;align-items:center;grid-template-columns:minmax(0,36fr) minmax(0,64fr);gap:var(--gap)}
+  .ask .answers,.answerBody .explain,.reading .explain,.answerBody .row{margin:0}
+  .clue,.reading>*{min-width:0}
+  .prompt{gap:.34em;margin-top:.32em;flex-direction:column}
+  .prompt strong{font-size:clamp(20px,2.85vw,31px);text-wrap:balance}
+  .prompt .voice{order:1;width:38px;height:38px;margin-top:.16em}
+  .clue{display:flex;flex-direction:column}
+  .clue .prompt{display:contents}
+  .clue strong{margin-top:.28em;overflow-wrap:anywhere}
+  .clue .voice{margin:.6em auto 0}
+  .ipa{font-size:1em;margin-top:.32em}
+  .ask .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2vh,11px)}
+  .answers .ans,.answers:not(.pic) .ans{min-height:clamp(54px,20vh,88px);font-size:1.1em;padding:.35em .5em;border-radius:.76em}
+  .answers.pic .ans{padding:.18em .44em}
+  .ans>svg{height:clamp(45px,20vh,100px)}
+  .tip{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.62em;min-height:38px;justify-content:flex-start;font-size:.93em;white-space:nowrap}
+  .tip button{font-size:1em;min-height:36px;margin-left:auto;padding:.4em 1em}
+  .tip button+button{margin-left:.45em}
+  .reading,.answerBody{grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+  .reading .explain,.answerBody .explain{flex-direction:column;gap:.26em;flex-wrap:nowrap}
+  .explain .prompt{flex-direction:row;margin-top:0}
+  .explain .prompt strong{font-size:clamp(18px,2.6vw,29px)}
+  .explain h3{font-size:1.13em;margin-top:.28em;line-height:1.28}
+  .illustration svg{width:clamp(50px,24vh,96px)}
+  .speech{display:flex;min-height:clamp(144px,53vh,220px);flex-direction:column;justify-content:center;padding:1em}
+  .speech b{font-size:1.32em}
+  .speech .row button{padding:.62em 1em;min-height:40px;min-width:5.2em}
+  .answerBody{row-gap:.58em}
+  .answerBody .explain{grid-column:1;grid-row:1/4}
+  .answerBody .reward{font-size:.93em;justify-self:center}
+  .answerBody .example{font-size:.96em;line-height:1.35;padding:.65em .82em}
+  .answerBody .row{padding:0}
+  .answerBody .row button{padding:.55em .75em;min-height:39px}
+  #panel[data-view=pause]{width:min(84vw,490px)}
+  .paused{grid-template-columns:1fr 1fr;gap:.74em}
+  .paused p,.paused button:last-child:nth-child(even){grid-column:1/-1}
+}
+@media(max-height:540px) and (orientation:landscape) and (max-width:680px){
+  #panel:is([data-view=question],[data-view=feedback]){width:94vw}
+  .tip{font-size:12px}
+  .tip button{padding:.4em .75em}
+  .speech{padding:.88em}
+  .speech .row button{padding:.5em .7em}
+}
+@media(max-height:540px) and (max-width:480px){
+  .tip{white-space:normal;flex-wrap:wrap;justify-content:center}
+  .tip button{margin-left:.35em}
+}
+@media(max-height:540px) and (pointer:fine){
+  .answers:not(.pic) .ans{padding-inline:1.7em}
+  .ans kbd{top:.25em;left:.26em}
+}
+
+@media(max-height:275px) and (orientation:landscape){
+  #panel:is([data-view=question],[data-view=feedback]){--gap:7px;font-size:13px}
+  #panel:is([data-view=question],[data-view=feedback]) #content{padding-block:6px}
+  .clue .voice{margin-top:.25em}
+  .ask .tip{padding-top:.35em}
+  .answers.pic .ans{padding:1px}
+  .illustration svg{width:19vh}
+}

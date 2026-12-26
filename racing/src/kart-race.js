@@ -354,26 +354,30 @@ function tick(s,dt,input){
     s.phase='done';pulse(s,'finish');
   }
 }
+const passScore=70;
 function answer(s,i,seconds){
   if(s.phase!=='question')return;
   s.askMs=s.elapsedMs-seconds*1000;
   const carry=s.jet;
-  s.boost=s.jet=0;R.answer(s,i,i===-1?'unknown':'answer');
+  R.answer(s,i,i===-1?'unknown':'answer');
+  if(s.phase!=='feedback')return;
+  // 共用题库会立即赠送冲刺。飞车需等本题跟读结束再发奖。
+  s.boost=s.jet=s.quick=s.pulse=0;
   const a=s.attempts.at(-1);
-  if(!a)return;
-  if(a.ok){
-    s.boost=1.62+Math.min(2,s.combo-1)*.24+(s.correct%3===0?.29:0);
-    s.jet=carry;
-  }
+  a.carry=carry;a.score=null;a.seconds=0;a.rewardText='';
   return a;
 }
-function resume(s){
+function resume(s,score){
   if(s.phase!=='feedback')return;
-  const ok=s.attempts.at(-1).ok;
+  const a=s.attempts.at(-1);
+  if(a.ok&&Number.isFinite(score)&&score>=0&&score<=100)a.score=score;
   s.gate++;s.phase='running';s.hit=0;s.spin=0;s.shake=0;s.vx=0;
-  if(ok){s.nitro=Math.min(100,s.nitro+25);turbo(s,s.boost,'answer',s.jet)}
-  else{s.speed*=.65;s.safe=.6}
+  if(a.ok&&a.score!==null&&a.score>=passScore){
+    a.seconds=1.62+Math.min(2,s.combo-1)*.24+(s.correct%3===0?.29:0);
+    s.nitro=Math.min(100,s.nitro+25);
+    turbo(s,a.seconds,'answer',a.carry);
+  }else if(!a.ok){s.speed*=.65;s.safe=.6}
   R.Stages.advance(s);
 }
-root.KartRace={road,start,tick,nitro,questions,answer,resume,shuffle};
+root.KartRace={road,start,tick,nitro,questions,answer,resume,shuffle,passScore};
 })(globalThis);
