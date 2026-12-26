@@ -37,10 +37,19 @@ if(new URLSearchParams(location.search).get('from')==='learn'){
   leave.href='../learn.html';
   leave.title=leave.querySelector('span').textContent='返回课程';
 }
+const hostOrigin=location.protocol==='file:'?'*':location.origin;
+window.addEventListener('message',e=>{
+  if(e.source!==parent||(hostOrigin!=='*'&&e.origin!==hostOrigin))return;
+  if(e.data?.type==='tingye-fullscreen-unavailable')notice('当前浏览器不支持全屏');
+});
+function cancelSpeech(){
+  const speech=window.speechSynthesis;
+  if(speech?.speaking||speech?.pending)speech.cancel();
+}
 function exitGame(){
-  window.speechSynthesis?.cancel();
-  A.enabled(false);
-  parent.postMessage({type:'tingye-racing-exit'},location.protocol==='file:'?'*':location.origin);
+  cancelSpeech();
+  A.dispose();
+  parent.postMessage({type:'tingye-racing-exit'},hostOrigin);
 }
 if(parent!==window)leave.addEventListener('click',e=>{
   e.preventDefault();
@@ -52,7 +61,7 @@ let selected=0,library=[],lastList=[],lastPool=[],summary=[],flashUntil=0;
 const keys=new Set(),touches=new Map();
 const currentDay=()=>{const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
 const storeKey='knowledgeEscape.kart.v1';
-let state={season:'christmas',id:'christmas',amount:8,kind:'pic',steering:'auto',sound:true,speak:true,hard:false,reduce:!!matchMedia('(prefers-reduced-motion: reduce)').matches,
+let state={season:'christmas',id:'christmas',amount:8,kind:'pic',steering:'auto',sound:true,music:true,effects:true,speak:true,hard:false,reduce:!!matchMedia('(prefers-reduced-motion: reduce)').matches,
   stats:{},history:[],custom:[],today:[],day:currentDay()};
 const seasons={
   normal:{name:'晴空海岸',vehicle:'卡丁车',book:'food',color:'#7654eb',opponent:'#ff657b'},
@@ -89,6 +98,9 @@ function notice(text){
   const toast=$('#toast');(panel.open?panel:document.body).append(toast);toast.textContent=text;toast.hidden=false;
   clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2600);
 }
+window.addEventListener('kart-audio-status',e=>{
+  if(e.detail.blocked)notice('声音未启动，请轻触屏幕重试，并检查媒体音量。');
+});
 let panelPressed=false;
 function show(type,title,html){
   panelPressed=false;
@@ -106,7 +118,7 @@ function shut(){
 function speak(text,manual=false){
   if(!manual&&(!state.speak||!state.sound))return;
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){if(manual)notice('请在支持英语朗读的浏览器中打开');return}
-  speechSynthesis.cancel();
+  cancelSpeech();
   const voice=new SpeechSynthesisUtterance(text);voice.lang='en-US';voice.rate=.86;
   const local=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)&&v.localService);
   voice.voice=local.find(v=>/^en[-_]US/i.test(v.lang))||local[0]||null;
@@ -151,7 +163,8 @@ function settings(){
     <h3>每圈词量</h3>${segment('amount',{4:'4 词',8:'8 词',12:'12 词'})}
     <h3>对手强度</h3>${segment('hard',{false:'竞速',true:'挑战'})}
     <h3>转向方式</h3>${segment('steering',{auto:'自动',stick:'触摸摇杆',arrows:'方向键'})}
-    <h3>声音和画面</h3><div class="checks">${[['sound','游戏声音'],['speak','自动读单词'],['reduce','减少晃动']].map(([k,v])=>`<label><input type="checkbox" data-pref="${k}" ${state[k]?'checked':''}>${v}</label>`).join('')}</div>
+    <h3>声音和画面</h3><div class="checks">${[['sound','声音总开关'],['music','背景音乐'],['effects','游戏音效'],['speak','自动读单词'],['reduce','减少晃动']].map(([k,v])=>`<label><input type="checkbox" data-pref="${k}" ${state[k]?'checked':''}>${v}</label>`).join('')}</div>
+    <p class="note">音乐从倒计时开始，答题时暂停。右上角的喇叭可随时静音。</p>
     <div class="row">${btn('packs','切换词书','secondary')}${btn('close','完成','primary')}</div>`);
 }
 function resetDay(){
@@ -245,7 +258,7 @@ function release(){
   input.steer=0;input.drift=input.brake=input.trick=false;
 }
 function home(){
-  release();shut();A.idle();window.speechSynthesis?.cancel();
+  release();shut();A.idle(true);cancelSpeech();
   s=null;paused=false;scene?.mount(null);lastDraw=-1e6;
   $('#winter').hidden=!winter();$('#drive').hidden=true;$('#home').hidden=false;refresh();
 }
@@ -270,7 +283,7 @@ function begin(which='go'){
   });
   if(!state.bookChosen){state.bookChosen=true;save()}
   s=K.start(track,list,state.hard);release();shut();paused=false;count=2.55;
-  window.speechSynthesis?.cancel();A.idle();A.cue('count');scene.mount(s);
+  cancelSpeech();A.idle();A.race(winter(),true);A.cue('count');scene.mount(s);
   $('#winter').hidden=true;$('#home').hidden=true;$('#drive').hidden=false;
   steering.classList.toggle('showHelp',useStick);
   $('#count').hidden=false;$('#count').textContent='3';$('#air').classList.remove('on');
@@ -278,7 +291,7 @@ function begin(which='go'){
 }
 function pause(){
   if(!s||paused||s.phase==='done')return;
-  paused=true;release();A.idle();window.speechSynthesis?.cancel();
+  paused=true;release();A.idle(true);cancelSpeech();
   show('pause',icon('pause')+'比赛暂停',`<div class="paused"><p>${route().name}　·　已答 ${s.attempts.length} / ${s.level.gates.length} 词</p>
     ${btn('resume','继续比赛','primary')}${btn('restart','重新开始','secondary')}${btn('home','返回游戏首页','secondary')}
     ${parent!==window?btn('exit','退出并'+leave.title,'secondary'):''}</div>`);
@@ -288,6 +301,7 @@ function resume(){
   paused=false;shut();last=performance.now();
   if(s.phase==='question')ask(true);
   else if(s.phase==='feedback')feedback();
+  else A.race(winter());
 }
 function ask(reopen=false){
   release();A.idle();
@@ -322,7 +336,7 @@ function feedback(){
 }
 function next(){
   if(performance.now()<deadline||!s||paused||s.phase!=='feedback')return;
-  window.speechSynthesis?.cancel();release();shut();K.resume(s);last=performance.now();
+  cancelSpeech();release();shut();K.resume(s);A.race(winter());last=performance.now();
   hint(s.boost?'答对加速！':'继续加油！',.95);
 }
 const format=sec=>[Math.floor(sec/60),Math.floor(sec%60)].map(n=>('0'+n).slice(-2)).join(':')+'.'+Math.floor(sec*10)%10;
@@ -342,10 +356,11 @@ function close(){
   else if(view==='pause')resume();
   else if(view==='result')home();
   else if(view==='import')packsMenu();
-  else{shut();window.speechSynthesis?.cancel()}
+  else{shut();cancelSpeech()}
 }
 const toggleAudio=on=>{
-  state.sound=on;A.enabled(on);if(!on)window.speechSynthesis?.cancel();
+  state.sound=on;A.configure(state);
+  if(on)A.unlock();else cancelSpeech();
   save();refresh();
 };
 panel.addEventListener('cancel',e=>{e.preventDefault();close()});
@@ -361,7 +376,19 @@ panel.addEventListener('click',e=>{
 },true);
 document.addEventListener('change',e=>{
   const el=e.target,k=el.dataset.pref;
-  if(k){if(k==='sound')toggleAudio(el.checked);else state[k]=el.checked;save()}
+  if(k){
+    if(k==='sound')return toggleAudio(el.checked);
+    state[k]=el.checked;
+    if(k!=='reduce'){
+      if(el.checked&&!state.sound){
+        state.sound=true;
+        $('[data-pref=sound]').checked=true;
+      }
+      A.configure(state);A.unlock();refresh();
+      if(k==='effects'&&el.checked)A.cue('coin');
+    }
+    save();
+  }
   if(el.id==='bookselect'){chooseBook(el.value);wordbook()}
 });
 document.addEventListener('click',e=>{
@@ -395,6 +422,7 @@ document.addEventListener('click',e=>{
     }
     case 'sound':toggleAudio(!state.sound);if(state.sound)A.cue('click');break;
     case 'full':{
+      if(parent!==window){parent.postMessage({type:'tingye-racing-fullscreen'},hostOrigin);break}
       const result=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
       if(!result)notice('当前浏览器不支持全屏');
       else result.catch(()=>notice('请用浏览器的全屏功能'));
@@ -545,7 +573,11 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(keys.delete(e.code))controls()});
 window.addEventListener('blur',()=>{release();if(s&&s.phase==='running')pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&s&&s.phase==='running')pause()});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  if(s&&s.phase==='running')pause();
+  else{A.idle(true);cancelSpeech()}
+});
 const map=$('#map').getContext('2d'),outline=new Path2D();
 const xy=d=>{const p=track.at(d);return [p.x*.775/track.scale+53,p.z*.775/track.scale+285]};
 for(let d=0;d<track.length;d+=3)outline.lineTo(...xy(d));
@@ -662,7 +694,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 showSeason();applyTheme();
-refresh();if(!state.sound)A.enabled(false);
+refresh();A.configure(state);
 try{
   scene=KartScene($('#coast'),track,winter());scene.render(t,0,state.reduce);
   window.addEventListener('resize',()=>scene.render(t,0,state.reduce));

@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+if (parent === window && (navigator.maxTouchPoints > 0 || matchMedia('(any-pointer: coarse)').matches)) {
+  const host = new URLSearchParams(location.search).get('from') === 'learn' ? 'learn' : 'index'
+  location.replace('../'+host+'.html#word-racing')
+}
+</script>
 <meta name="theme-color" content="#f8f7ff">
 <title>听页 Tingye · 单词飞车 · 双模式版</title>
 <link rel="icon" href="../site/assets/logo.svg">
@@ -147,6 +153,7 @@
 <script src="src/stages.js"></script>
 <script src="src/game-logic.js"></script>
 <script src="src/audio.js"></script>
+<script src="src/kart-music.js"></script>
 <script src="src/kart-audio.js"></script>
 <script src="src/kart-words.js"></script>
 <script src="src/kart-advanced.js"></script>
