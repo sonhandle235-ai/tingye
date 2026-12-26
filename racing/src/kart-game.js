@@ -221,7 +221,8 @@ function help(){
     <h3>在${route().name}跑完一圈</h3><p>${route().vehicle}会自动前进。按 ← → 或 A、D 转向，↓ 或 S 减速。转弯时往弯心靠，注意躲避路锥和对手。撞墙后松开方向键回正方向。</p>
     <h3>跳台转体</h3><p>冲上紫色跳台就会起飞。腾空后再按一次 Shift 或点「转体」，完成空中转体即可获得落地喷射。飞行途中仍能左右调整方向。</p>
     <h3>漂移和星光冲刺</h3><p>转向时按住 Shift 漂移，持续半秒后松开可短暂加速。收集星币或漂移可以积攒星光。蓄满后按空格或点「冲刺」开启双喷。经过蓝色箭头也能加速，加速中可以再开双喷。</p>
-    <h3>选对再跟读，满 ${K.passScore} 分加速</h3><p>点击选项或按 1–4 作答，选对立即回到赛道。想挑战加速，可以在选答案前点「开启跟读」，允许使用麦克风。本局每次选对后，读到 ${K.passScore} 分就会立即加速。跳过或未达标时正常行驶。错词会收入错词本，短暂复习后自动继续。</p>
+    <h3>选对即双喷</h3><p>点击选项或按 1–4 作答。选对后自动双喷，不消耗星光。答错会减速，错词收入错词本，短暂复习后自动继续。</p>
+    <h3>跟读挑战</h3><p>在选答案前点「开启跟读」。本局每次选对后，需要把这个词读到 ${K.passScore} 分才能双喷出发。低于 ${K.passScore} 分或没听清时，点「再读一次」继续练习，也可以先点喇叭听示范。</p>
     <p>内置词在本机比对发音，不保存录音。导入的生词可以单独开启浏览器识别，音频可能发给浏览器的语音服务。分数只供练习参考。</p>
     <h3>切换模式</h3><p>回到首页，点「普通模式」或「圣诞模式」就能换赛道。选好的词书和学习记录两边通用，也能分别搭配日光和夜幕。</p>
     <h3>触屏转向</h3><p>左手左右拖动摇杆，拖得越远转得越急，松手回正。也能直接按住两端的箭头。右手可同时按住「漂移」或点「冲刺」。在「比赛设置」里可以切换摇杆和方向键。</p>
@@ -314,7 +315,12 @@ function resume(){
 }
 // 一局内分别记住本机跟读和浏览器识别的选择。未同意时不访问麦克风。
 const readingModes=new Map();
-let recording=null,autoTimer,readingResult=null;
+let recording=null,autoTimer,readingResult=null,questionMethod=null;
+function readingTip(){
+  if(readingModes.get(questionMethod))return '选对后须跟读满 '+K.passScore+' 分才能双喷';
+  if(questionMethod==='browser')return '开启跟读后语音可能发往浏览器服务商';
+  return '选对立即双喷';
+}
 function stopReading(){
   clearTimeout(autoTimer);
   recording?.abort();
@@ -326,26 +332,26 @@ function ask(reopen=false){
   const q=s.level.gates[s.gate].question,w=q.word,pic=q.kind==='pic',cn=q.kind==='en';
   library=[w];
   const answers=q.options.map((o,i)=>btn('answer',`<kbd>${i+1}</kbd>${pic?W.art(o.en):esc(cn?o.en:o.zh)}`,'ans'+(selected===i?' selected':''),i)).join('');
-  const method=KartSpeech.mode(w.en);
-  const tip=method==='browser'?'开启后语音可能发往浏览器服务商':method?'选对后跟读满 '+K.passScore+' 分加速':'选对后自动继续';
-  const toggle=method?`<button data-a="voice-mode" aria-pressed="${!!readingModes.get(method)}">${icon('mic')}${readingModes.get(method)?'跟读已开':'开启跟读'}</button>`:'';
+  questionMethod=KartSpeech.mode(w.en);
+  const enabled=!!readingModes.get(questionMethod);
+  const toggle=questionMethod?`<button data-a="voice-mode" aria-pressed="${enabled}">${icon('mic')}${enabled?'跟读已开':'开启跟读'}</button>`:'';
   show('question',icon('book')+`单词站　${s.gate+1} / ${s.level.gates.length}${btn('pause',icon('pause')+' 暂停','smallPause')}`,
    `<div class="ask"><div class="clue"><div class="task">${pic?'选择对应的图片':cn?'选择对应的英文单词':'选择正确的中文释义'}</div>
    <div class="prompt"><strong>${esc(cn?w.zh:w.en)}</strong>${cn?'':textBtn(w,0)}</div>
    ${cn?'':`<span class="ipa">${esc(w.ipa)}</span>`}</div>
    <div class="answers ${pic?'pic':''}">${answers}</div>
-   <div class="tip">${icon('bolt')}${tip}${toggle}<button data-a="unknown">不认识</button></div></div>`);
+   <div class="tip">${icon('bolt')}<strong id="answerRule">${readingTip()}</strong>${toggle}<button data-a="unknown">不认识</button></div></div>`);
   for(const [i,b] of $$('.ans').entries())b.setAttribute('aria-label',`选项 ${i+1} ${cn?q.options[i].en:q.options[i].zh}`);
   if(!cn&&!reopen)speak(w.en);
 }
 function answer(i){
   if(!s||paused||s.phase!=='question'||!Number.isInteger(i)||i< -1||i>3)return;
-  const a=K.answer(s,i,(performance.now()-started)/1000);
+  const a=K.answer(s,i,(performance.now()-started)/1000,!!readingModes.get(questionMethod));
   if(!a)return;
   cancelSpeech();
   logAnswer(a.question.word,a.ok);
   // 未开启跟读时，选对就在这次点击中回到赛道，不再显示第二个弹窗。
-  if(a.ok&&!readingModes.get(KartSpeech.mode(a.question.word.en))){
+  if(a.ok&&!a.requiresReading){
     A.cue('right');
     next();
     if(a.question.kind==='en')speak(a.question.word.en);
@@ -375,50 +381,49 @@ function reviewCountdown(ms){
   button.title='跳过复习，立即继续比赛';
   autoTimer=setTimeout(next,ms);
 }
-function readingPanel(title,tip,action,ms=0,style=''){
-  clearTimeout(autoTimer);
+// 跟读框只允许重录或听示范。自动返回赛道的倒计时仅用于错词复习。
+function readingPanel(title,tip,action='',style=''){
   const box=$('.speech');
   box.dataset.state=style;
   box.querySelector('[role=status]').innerHTML=`<b>${icon('mic')}${title}</b><p>${tip}</p>`;
-  box.querySelector('.row').innerHTML=(action?btn('record',action,'primary'):'')+
-    (action||!ms?btn('skip-reading','跳过','secondary'):'')+
-    (ms?`<i class="countdown" aria-hidden="true" style="animation-duration:${ms}ms"></i>`:'');
-  if(ms)autoTimer=setTimeout(next,ms);
+  box.querySelector('.row').innerHTML=action?btn('record',icon('mic')+action,'primary'):'';
 }
 function readAloud(){
-  if(view!=='feedback'||!s.attempts.at(-1).ok||recording)return;
-  const word=library[0].en,method=KartSpeech.mode(word);
-  if(!readingModes.get(method))return next();
+  if(view!=='feedback'||!s.attempts.at(-1).requiresReading||recording)return;
+  const word=library[0].en;
   stopReading();cancelSpeech();A.idle(true);readingResult=null;
   const current=new AbortController();
   recording=current;
-  readingPanel('准备跟读','请允许麦克风访问，看到提示后读出英文。','');
-  KartSpeech.listen(word,method,current.signal,()=>{
-    if(!current.signal.aborted)readingPanel('请读出英文',method==='local'?'正在听 · 本机评分，不保存录音':'正在听 · 使用浏览器语音识别','',0,'listening');
+  readingPanel('准备跟读','请允许麦克风访问，看到提示后读出英文。');
+  KartSpeech.listen(word,questionMethod,current.signal,()=>{
+    if(!current.signal.aborted)readingPanel('请读出英文','正在听 · 满 '+K.passScore+' 分自动双喷','','listening');
   }).then(result=>{
     if(current.signal.aborted||recording!==current)return;
     recording=null;
-    if(['denied','unavailable','timeout','unsupported'].includes(result.status))readingModes.set(method,false);
     readingResult=result;showScore();
   });
 }
 function showScore(){
   const {status,score}=readingResult;
-  // 达标后立即发车，分数随车显示。奖励和扣速统一由 KartRace.resume 处理。
-  if(status==='score'&&Number.isFinite(score)&&score>=K.passScore&&score<=100)return next();
-  const retry=status==='score'||status==='unclear';
-  const label=KartSpeech.mode(library[0].en)==='local'?'跟读参考分':'识别置信分';
-  const errors={unclear:'没听清',denied:'麦克风未授权',timeout:'授权超时',unavailable:'暂时无法收音',unsupported:'此浏览器不支持跟读'};
-  const title=status==='score'?label+' '+score:errors[status];
-  if(retry)readingPanel(title,'满 '+K.passScore+' 分加速。不重读将自动继续。','再读一次',2200,'retry');
-  else readingPanel(title,'已关闭跟读，自动继续比赛。','',1250);
+  if(status==='score'&&K.passed(score))return next();
+  if(status==='score'||status==='unclear'){
+    const label=questionMethod==='local'?'跟读参考分':'识别置信分';
+    const title=Number.isFinite(score)&&score>=0&&score<K.passScore?label+' '+score:'没听清';
+    readingPanel(title,'满 '+K.passScore+' 分才能出发。点喇叭听示范，再试一次。','再读一次','retry');
+    return;
+  }
+  const errors={denied:'麦克风未授权',timeout:'授权超时',unsupported:'当前无法跟读'};
+  readingPanel(errors[status]||'暂时无法收音','请检查麦克风权限后重试，或暂停退出本局。','重新尝试','blocked');
 }
 function next(){
   if(!s||paused||s.phase!=='feedback')return;
-  const ok=s.attempts.at(-1).ok;
-  stopReading();cancelSpeech();release();shut();K.resume(s,readingResult?.score);
+  const attempt=s.attempts.at(-1);
+  K.resume(s,readingResult?.status==='score'?readingResult.score:null);
+  if(s.phase!=='running')return;
+  stopReading();cancelSpeech();release();shut();
   A.unlock();A.race(winter());last=performance.now();
-  hint(s.boost?'跟读 '+readingResult.score+' 分 · 加速！':ok?'回答正确！':'继续加油！',1.35,s.boost?'scored':'');
+  const success=attempt.requiresReading?'跟读 '+attempt.score+' 分 · 双喷！':'答对了 · 双喷！';
+  hint(attempt.ok?success:'继续加油！',1.35,attempt.ok?'scored':'');
   hud();
 }
 const format=sec=>[Math.floor(sec/60),Math.floor(sec%60)].map(n=>('0'+n).slice(-2)).join(':')+'.'+Math.floor(sec*10)%10;
@@ -477,7 +482,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
   A.unlock();
-  if(!['answer','say','listen','turbo','sound','record','skip-reading'].includes(a))A.cue('click');
+  if(!['answer','say','listen','turbo','sound','record'].includes(a))A.cue('click');
   switch(a){
     case 'go':case 'restart':case 'retry':case 'due':case 'miss':begin(a);break;
     case 'greet':{
@@ -515,25 +520,26 @@ document.addEventListener('click',e=>{
     case 'answer':answer(+id);break;
     case 'unknown':answer(-1);break;
     case 'voice-mode':{
-      const method=KartSpeech.mode(library[0].en);
-      if(!method)return;
+      if(view!=='question'||!questionMethod)return;
+      const method=questionMethod;
       const on=!readingModes.get(method);
       readingModes.set(method,on);
       b.setAttribute('aria-pressed',String(on));
       b.innerHTML=icon('mic')+(on?'跟读已开':'开启跟读');
-      const note=method==='browser'?'本局选对后使用浏览器识别，语音可能发送给服务商。':'本局选对后开启麦克风，在本机评分，不保存录音。';
+      $('#answerRule').textContent=readingTip();
+      const note=method==='browser'?'选对后用浏览器识别，语音可能发送给服务商。':'选对后自动收音，本机评分，不保存录音。';
       notice(on?note:'已关闭本局自动跟读');
       break;
     }
     case 'record':readAloud();break;
-    case 'skip-reading':case 'next':
-      if(performance.now()>=deadline)next();
+    case 'next':
+      if(view==='feedback'&&!s.attempts.at(-1).ok&&performance.now()>=deadline)next();
       break;
     case 'say':{
       if(view==='feedback'){
         if(s.attempts.at(-1).ok){
           stopReading();
-          readingPanel('听一遍发音','听完后可以再试一次。','重新跟读',5000);
+          readingPanel('听一遍发音','听完后再读，满 '+K.passScore+' 分自动双喷。','再读一次','retry');
         }else reviewCountdown(4200);
       }
       speak(library[id].en,true);break;
@@ -718,7 +724,7 @@ function hud(){
   meter.hidden=!boost;
   if(boost){
     meter.querySelector('b').textContent=(jet?'双喷 ':'加速 ')+(jet?s.jet:s.boost).toFixed(1)+' s';
-    meter.querySelector('i').style.transform='scaleX('+Math.min(1,jet?s.jet/1.91:s.boost/2.1)+')';
+    meter.querySelector('i').style.transform='scaleX('+Math.min(1,jet?s.jet/K.jetDuration:s.boost/2.1)+')';
   }
   const ready=s.air&&!s.stunt&&s.hang-s.flightTime>.32;
   $('#drift').classList.toggle('canSpin',ready);

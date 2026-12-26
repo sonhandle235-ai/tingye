@@ -140,10 +140,11 @@ function turbo(s,duration,source,jet=0){
   s.speed=Math.max(s.speed,min);
   pulse(s,'turbo',source);
 }
+const jetDuration=1.91;
 function nitro(s){
   if(s.phase!=='running'||s.nitro<100||s.hit||s.jet>.25)return false;
   s.nitro=0;s.manual++;
-  turbo(s,Math.min(4.4,Math.max(2.52,s.boost+.95)),'manual',1.91);
+  turbo(s,Math.min(4.4,Math.max(2.52,s.boost+.95)),'manual',jetDuration);
   return true;
 }
 function impact(s,side,type,power=1){
@@ -355,29 +356,33 @@ function tick(s,dt,input){
   }
 }
 const passScore=70;
-function answer(s,i,seconds){
+const passed=score=>Number.isFinite(score)&&score>=passScore&&score<=100;
+function answer(s,i,seconds,requiresReading=false){
   if(s.phase!=='question')return;
   s.askMs=s.elapsedMs-seconds*1000;
-  const carry=s.jet;
   R.answer(s,i,i===-1?'unknown':'answer');
   if(s.phase!=='feedback')return;
-  // 共用题库会立即赠送冲刺。飞车需等本题跟读结束再发奖。
+  // 记录本题的跟读要求。重试、暂停和权限变化都不能改变这次选择。
   s.boost=s.jet=s.quick=s.pulse=0;
   const a=s.attempts.at(-1);
-  a.carry=carry;a.score=null;a.seconds=0;a.rewardText='';
+  a.requiresReading=a.ok&&requiresReading;
+  a.score=null;a.seconds=0;a.rewardText='';
   return a;
 }
 function resume(s,score){
   if(s.phase!=='feedback')return;
   const a=s.attempts.at(-1);
-  if(a.ok&&Number.isFinite(score)&&score>=0&&score<=100)a.score=score;
+  if(a.requiresReading){
+    if(!passed(score))return;
+    a.score=score;
+  }
   s.gate++;s.phase='running';s.hit=0;s.spin=0;s.shake=0;s.vx=0;
-  if(a.ok&&a.score!==null&&a.score>=passScore){
-    a.seconds=1.62+Math.min(2,s.combo-1)*.24+(s.correct%3===0?.29:0);
+  if(a.ok){
+    a.seconds=jetDuration+Math.min(2,s.combo-1)*.24+(s.correct%3===0?.29:0);
     s.nitro=Math.min(100,s.nitro+25);
-    turbo(s,a.seconds,'answer',a.carry);
-  }else if(!a.ok){s.speed*=.65;s.safe=.6}
+    turbo(s,a.seconds,'answer',jetDuration);
+  }else{s.speed*=.65;s.safe=.6}
   R.Stages.advance(s);
 }
-root.KartRace={road,start,tick,nitro,questions,answer,resume,shuffle,passScore};
+root.KartRace={road,start,tick,nitro,questions,answer,resume,shuffle,passScore,passed,jetDuration};
 })(globalThis);
