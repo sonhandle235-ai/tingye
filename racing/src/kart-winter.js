@@ -114,8 +114,8 @@ function lights(parent,pts,scale=1){
   };
 }
 // 车库雪花按屏幕比例投射，赛道雪花定位在车手附近的世界坐标中，过弯时仍自然飘落。
-function flakes(scene,racing){
-  const rand=seed(racing?129:87),n=racing?2400:159;
+function flakes(scene,racing,mobile=false){
+  const rand=seed(racing?129:87),n=racing?(mobile?1200:2400):159;
   const p=[],extra=[];
   for(let i=0;i<n;i++){
     p.push(rand(),rand(),rand());extra.push(rand(),rand());

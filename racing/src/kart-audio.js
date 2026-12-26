@@ -63,7 +63,7 @@
     }
   }
   let ctx, sounds, on=true, effects=true, music=true, track=null, player=null;
-  let offset=0, primed=false, blocked=false, previousSession;
+  let offset=0, primed=false, blocked=false, previousSession, inLobby=false;
   let lastCoin = -Infinity, note = 0;
   const pitches = [1,9/8,5/4,3/2,5/3,2];
   const loops = new Map();
@@ -109,7 +109,7 @@
     source.onended=()=>{source.disconnect();amp.disconnect()};
     const now=ctx.currentTime;
     amp.gain.setValueAtTime(0,now);
-    amp.gain.linearRampToValueAtTime(.23,now+.16);
+    amp.gain.linearRampToValueAtTime(inLobby ? .17 : .23,now+.16);
     source.start(now,offset);
     player={source,amp,start:now-offset};
   }
@@ -129,6 +129,7 @@
         ctx.onstatechange=()=>{
           if (ctx.state==='running') { report(false);syncLoop() }
           else if(ctx.state==='closed'){player=null;primed=false}
+          if (inLobby) root.dispatchEvent(new Event('kart-lobby-audio'));
         };
       }
       if(ctx.state!=='running')ctx.resume()?.catch(()=>{if(ctx.state!=='running'&&on)report(true)});
@@ -144,11 +145,26 @@
     } catch { report(true) }
   }
   function race(winter,restart=false) {
-    if (restart) { stopLoop();offset=0 }
+    if (restart || inLobby) { stopLoop();offset=0 }
+    inLobby=false;
     track=winter;
     syncLoop();
   }
+  function lobby(winter) {
+    // A delayed dialog/visibility callback must never stop a race that just started.
+    if (track!==null && !inLobby) return false;
+    if (winter===null) {
+      if (inLobby) idle();
+      return false;
+    }
+    if (track!==null && track!==winter) { stopLoop();offset=0 }
+    inLobby=true;
+    track=winter;
+    syncLoop();
+    return !!player && ctx.state==='running';
+  }
   function idle(stopEffects=false) {
+    inLobby=false;
     track=null;
     stopLoop();
     lastCoin=-Infinity;
@@ -183,5 +199,5 @@
     document.addEventListener(type,unlock,{capture:true,passive:true});
   }
   root.addEventListener('pagehide',dispose);
-  root.KartAudio = {unlock,configure,idle,cue,race,dispose};
+  root.KartAudio = {unlock,configure,idle,cue,race,lobby,dispose};
 })(window);

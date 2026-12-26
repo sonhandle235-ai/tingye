@@ -13,7 +13,7 @@ if (parent === window && (navigator.maxTouchPoints > 0 || matchMedia('(any-point
 <title>听页 Tingye · 单词飞车 · 双模式版</title>
 <link rel="icon" href="../site/assets/logo.svg">
 <script src="../site/theme.js"></script>
-<link rel="stylesheet" href="src/kart-game.css">
+<link rel="stylesheet" href="src/kart-game.css?v=auto-1">
 <link rel="stylesheet" href="../site/theme.css">
 </head>
 <body>
@@ -42,7 +42,7 @@ if (parent === window && (navigator.maxTouchPoints > 0 || matchMedia('(any-point
     <section class="intro">
       <div class="location"><i data-i="pin"></i><strong id="trackName" aria-live="polite">圣诞雪湾</strong><span></span><b id="miles"></b></div>
       <h1>单词<span>飞车<svg viewBox="0 0 205 19" preserveAspectRatio="none" aria-hidden="true"><path d="M4 15Q85 -3 200 10Q94 5 32 17" fill="#b29bff" stroke="#b29bff" stroke-width="3"/></svg></span></h1>
-      <p>答对单词加速，飞越 5 座跳台。</p>
+      <p>选对再跟读，满 70 分就加速。</p>
       <div id="seasons" role="group" aria-label="切换比赛模式">
         <button type="button" data-a="season" data-id="normal" aria-pressed="false"><i data-i="race"></i>普通模式</button>
         <button type="button" data-a="season" data-id="christmas" aria-pressed="true"><i data-i="snow"></i>圣诞模式</button>
@@ -83,6 +83,9 @@ if (parent === window && (navigator.maxTouchPoints > 0 || matchMedia('(any-point
   <div class="homefoot">
     <button class="profile" data-a="progress" title="查看学习记录">
        <i data-i="today"></i><span>今日学习</span><span class="trackbar"><u id="dayBar"></u></span><b id="daily"></b> 词<i data-i="next"></i>
+    </button>
+    <button id="musicToggle" type="button" aria-pressed="false" hidden>
+      <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-3v13M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.7"/><ellipse cx="18" cy="15" rx="3" ry="2.7"/></svg><span>播放配乐</span>
     </button>
     <div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> 转向</span><span><kbd>Shift</kbd> 漂移</span><span><kbd>空格</kbd> 冲刺</span></div>
   </div>
@@ -154,18 +157,21 @@ if (parent === window && (navigator.maxTouchPoints > 0 || matchMedia('(any-point
 <script src="src/game-logic.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/kart-music.js"></script>
-<script src="src/kart-audio.js"></script>
+<script src="src/kart-audio.js?v=auto-1"></script>
 <script src="src/kart-words.js"></script>
 <script src="src/kart-advanced.js"></script>
 <script src="src/kart-christmas.js"></script>
-<script src="src/kart-winter.js"></script>
+<script src="src/kart-winter.js?v=auto-1"></script>
 <script src="src/kart-model.js"></script>
 <script src="src/kart-car.js"></script>
 <script src="src/kart-coast.js"></script>
 <script src="src/kart-summer.js"></script>
-<script src="src/kart-race.js"></script>
+<script src="src/kart-race.js?v=auto-1"></script>
 <script src="src/kart-trail.js"></script>
 <script src="src/kart-jumps.js"></script>
-<script src="src/kart-scene.js"></script>
-<script src="src/kart-game.js"></script>
+<script src="src/kart-scene.js?v=auto-1"></script>
+<script defer src="src/kart-acoustic.js"></script>
+<script src="src/kart-speech.js"></script>
+<script src="src/kart-game.js?v=auto-1"></script>
+<script src="src/kart-lobby.js"></script>
 </body></html>
