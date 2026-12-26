@@ -62,43 +62,126 @@
         break;
     }
   }
-  let ctx, sounds, on = true;
+  let ctx, sounds, on=true, effects=true, music=true, track=null, player=null;
+  let offset=0, primed=false, blocked=false, previousSession;
   let lastCoin = -Infinity, note = 0;
   const pitches = [1,9/8,5/4,3/2,5/3,2];
-  function unlock() {
-    if (!on) return;
-    const Context = root.AudioContext || root.webkitAudioContext;
-    if (!Context || !root.SoundBank) return;
+  const loops = new Map();
+
+  // On Safari, route game audio to the media playback session when supported.
+  function playback(active) {
     try {
-      if (!ctx || ctx.state === 'closed') {
-        ctx = new Context();
-        sounds = root.SoundBank.create(ctx,lengths,render);
-        sounds.warm(['start','coin','turbo','hit','right','wrong','finish']);
+      const session = navigator.audioSession;
+      if (!session) return;
+      if (active && previousSession === undefined) {
+        previousSession = session.type;
+        session.type = 'playback';
+      } else if (!active && previousSession !== undefined) {
+        session.type = previousSession;
+        previousSession = undefined;
       }
-      if (ctx.state !== 'running') ctx.resume()?.catch(() => {});
-    } catch (_) {
-      ctx = null;
-    }
+    } catch { /* The browser chooses its own output route. */ }
   }
-  function idle() {
-    lastCoin = -Infinity;
+  function report(failed) {
+    if (blocked === failed) return;
+    blocked = failed;
+    root.dispatchEvent(new CustomEvent('kart-audio-status',{detail:{blocked}}));
   }
-  function enabled(value) {
-    on = !!value;
-    if (!on) {
-      idle();
-      sounds?.stop();
-    } else unlock();
+  function stopLoop() {
+    if (!player) return;
+    const {source,amp,start} = player;
+    player = null;
+    const now=ctx.currentTime;
+    offset = Math.max(0,now-start) % source.buffer.duration;
+    amp.gain.cancelScheduledValues(now);
+    amp.gain.setTargetAtTime(0,now,.012);
+    source.stop(now+.07);
+  }
+  function syncLoop() {
+    if (!on || !music || track===null || document.hidden) { stopLoop();return }
+    if (player || ctx?.state!=='running') return;
+    if (!loops.has(track)) loops.set(track,root.KartMusic.create(ctx,track));
+    const source=ctx.createBufferSource(),amp=ctx.createGain();
+    source.buffer=loops.get(track);
+    source.loop=true;
+    source.connect(amp);
+    amp.connect(ctx.destination);
+    source.onended=()=>{source.disconnect();amp.disconnect()};
+    const now=ctx.currentTime;
+    amp.gain.setValueAtTime(0,now);
+    amp.gain.linearRampToValueAtTime(.23,now+.16);
+    source.start(now,offset);
+    player={source,amp,start:now-offset};
+  }
+  // Resume synchronously in a user gesture, including the first touch after an interruption.
+  function unlock() {
+    if (!on || document.hidden || (!effects && !music)) return;
+    if (ctx?.state==='running' && primed) { playback(true);return }
+    const Context = root.AudioContext || root.webkitAudioContext;
+    if (!Context || !root.SoundBank) { report(true);return }
+    try {
+      playback(true);
+      if (!ctx || ctx.state==='closed') {
+        ctx=new Context();
+        primed=false;
+        sounds=root.SoundBank.create(ctx,lengths,render);
+        sounds.warm(['start','coin','turbo','hit','right','wrong','finish']);
+        ctx.onstatechange=()=>{
+          if (ctx.state==='running') { report(false);syncLoop() }
+          else if(ctx.state==='closed'){player=null;primed=false}
+        };
+      }
+      if(ctx.state!=='running')ctx.resume()?.catch(()=>{if(ctx.state!=='running'&&on)report(true)});
+      if (!primed) {
+        const source=ctx.createBufferSource();
+        source.buffer=ctx.createBuffer(1,1,ctx.sampleRate);
+        source.connect(ctx.destination);
+        source.onended=()=>source.disconnect();
+        source.start();
+        primed=true;
+      }
+      if (ctx.state==='running') { report(false);syncLoop() }
+    } catch { report(true) }
+  }
+  function race(winter,restart=false) {
+    if (restart) { stopLoop();offset=0 }
+    track=winter;
+    syncLoop();
+  }
+  function idle(stopEffects=false) {
+    track=null;
+    stopLoop();
+    lastCoin=-Infinity;
+    if(stopEffects)sounds?.stop();
+  }
+  function configure(state) {
+    on=state.sound;
+    effects=state.effects;
+    music=state.music;
+    if (!on || !effects) sounds?.stop();
+    if (!on || (!effects && !music)) { playback(false);report(false) }
+    syncLoop();
   }
   function cue(name) {
-    if (!on || !ctx || ctx.state === 'closed' || !Object.hasOwn(lengths,name)) return;
+    if (!on || !effects || !ctx || document.hidden || !Object.hasOwn(lengths,name)) return;
+    // A mobile context can still be starting on the countdown's first tap.
+    if (ctx.state!=='running' && !(ctx.state==='suspended' && (name==='count'||name==='click'))) return;
     let pitch = 1;
     if (name === 'coin') {
       note = ctx.currentTime-lastCoin<.52 ? (note+1)%pitches.length : 0;
       lastCoin = ctx.currentTime;
       pitch = pitches[note];
     } else if (name === 'hit') pitch = .94+Math.random()*.12;
-    sounds.play(name,.72,0,0,pitch);
+    sounds.play(name,.98,0,0,pitch);
   }
-  root.KartAudio = {unlock,enabled,idle,cue};
+  function dispose() {
+    idle(true);
+    playback(false);
+    if(ctx && ctx.state!=='closed')ctx.close()?.catch(()=>{});
+  }
+  for (const type of ['pointerdown','touchend','keydown','click']) {
+    document.addEventListener(type,unlock,{capture:true,passive:true});
+  }
+  root.addEventListener('pagehide',dispose);
+  root.KartAudio = {unlock,configure,idle,cue,race,dispose};
 })(window);
