@@ -529,7 +529,10 @@ textarea{margin-top:.78em;resize:vertical}
 .speech b{color:var(--p);display:flex;gap:.45em;align-items:center;justify-content:center;font-size:1.35em;font-variant-numeric:tabular-nums}
 .speech p{margin-top:.6em;font-size:.92em;color:var(--soft)}
 .speech .row{margin-top:1em;padding:0;flex-wrap:nowrap}
+.speech .row:empty{display:none}
 .speech .row button{flex:0 1 auto;min-width:7em}
+.speech[data-state=retry] b,.speech[data-state=blocked] b{color:var(--bad)}
+#answerRule{font-weight:600}
 .autoContinue{position:relative;overflow:hidden;color:var(--p);background:var(--pale)}
 #hint.scored{color:#fff177}
 .speech[data-state=listening] b svg{animation:listen 1s ease-in-out infinite alternate}
