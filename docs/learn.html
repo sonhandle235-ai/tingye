@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="library/studio.css">
 <link rel="stylesheet" href="library/forms.css">
 <link rel="stylesheet" href="site/preview.css">
+<link rel="stylesheet" href="library/drills.css">
 </head>
 <body>
 <header class="topbar">
@@ -82,6 +83,8 @@
         <button data-mode="write"><i data-icon="NotebookPen"></i>听写</button>
         <button data-mode="translate"><i data-icon="Languages"></i>互译</button>
         <button data-mode="words"><i data-icon="BookMarked"></i>单词</button>
+        <button data-mode="workbook"><i data-icon="SquarePen"></i>一课一练</button>
+        <button data-mode="grammar"><i data-icon="BadgeCheck"></i>语法专项</button>
       </nav><div class="toggles" id="toggles"><button id="hideEn">隐藏原文</button><button id="hideZh">隐藏译文</button></div></div>
       <section id="study" aria-label="学习内容"></section>
     </div>
@@ -105,8 +108,12 @@
 <script src="library/storage.js"></script>
 <script src="library/player.js"></script>
 <script src="library/book-picker.js"></script>
-<script src="library/transfer.js"></script>
-<script src="library/app.js"></script>
+<script src="library/transfer.js?v=practice1"></script>
+<script src="library/lesson-set.js"></script>
+<script src="library/grammar-set.js"></script>
+<script src="library/drills.js"></script>
+<script src="library/drill-view.js"></script>
+<script src="library/app.js?v=practice1"></script>
 <script src="site/bear.js"></script>
 <script src="site/racing.js"></script>
 </body>

@@ -90,7 +90,7 @@
     if(!current)return;
     progress.line=player.line();
     if(!current.lines.length&&player.duration)progress.time=player.time;
-    S.set(current.id,progress);
+    if(S.set(current.id,progress)===false&&main.classList.contains('drilling'))notify('本机存储空间不足，练习进度可能无法保留。');
     const bar=$('.item.selected .mini');
     if(bar&&current.lines.length)bar.style.width=Math.min(100,100*(progress.visited||0)/current.lines.length)+'%';
   }
@@ -206,16 +206,34 @@
     study.innerHTML=current.lines.map((l,i)=>`<button data-row="${i}" class="sentence${zh?'':' noZh'}" aria-label="播放第 ${i+1} 句"><span class="num">${num(i)}</span><span lang="en" class="en${hideEn?' mask':''}">${hideEn?'••••••••':esc(l.en)}</span>${zh?`<span class="zh${hideZh?' mask':''}">${hideZh?'••••••':esc(l.zh)}</span>`:''}<span class="round">${icon('Volume2')}</span></button>`).join('');
     highlight(false);
   }
-  function setMode(next){
+  const drills=TingDrillView({study,main,esc,icon,notify,S,lesson:()=>current,progress:()=>progress,
+    saveProgress,switchTo:setMode,rememberUnit});
+  function rememberUnit(track,unit){
+    if(preview)return;
+    // Keep shareable practice links accurate. Local lesson names and IDs stay private.
+    const url=new URL(location.href);
+    if(document.documentElement.dataset.view==='learn')url.searchParams.set('view','learn');
+    if(track)url.searchParams.set('mode',track);else url.searchParams.delete('mode');
+    if(unit)url.searchParams.set('unit',String(unit));else url.searchParams.delete('unit');
+    if(url.href!==location.href){
+      try{history.replaceState(history.state,'',url)}catch{/* Restricted local file viewer. */}
+    }
+  }
+  function setMode(next,options){
+    const training=next==='workbook'||next==='grammar';
+    const wasTraining=main.classList.contains('drilling');
+    main.classList.toggle('drilling',training);
     player.pause();mode=next;
     for(const b of $$('#tabs button')){
       b.setAttribute('aria-pressed',String(b.dataset.mode===next));
-      b.disabled=!current.lines.length&&b.dataset.mode!=='read';
+      b.disabled=!current.lines.length&&!['read','workbook','grammar'].includes(b.dataset.mode);
     }
     $('#toggles').hidden=mode!=='read';
     if(mode==='read')renderRead();
     if(mode==='write'||mode==='translate')exercise();
     if(mode==='words')words();
+    if(training)drills.open(next,options);
+    else if(wasTraining){rememberUnit();main.scrollTop=0}
     syncKeys();
   }
   const practice=()=>['write','translate'].includes(mode);
@@ -415,6 +433,8 @@
       url.searchParams.delete('import');
       history.replaceState(history.state,'',url);
       transfer.start();
+    }else if(['workbook','grammar'].includes(url.searchParams.get('mode'))){
+      setMode(url.searchParams.get('mode'),{unit:Number(url.searchParams.get('unit'))||undefined});
     }
   }
   document.body.dataset.ready='true';

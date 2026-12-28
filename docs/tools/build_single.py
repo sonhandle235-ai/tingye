@@ -69,7 +69,7 @@ study = page(root/'learn.html').replace('href="index.html#home"', 'href="?view=h
 study = study.replace('href="racing/index.html?from=learn"', 'href="#word-racing"')
 home = page(root/'index.html')
 home = home.replace('href="learn.html"', 'href="?view=learn"')
-home = home.replace('href="learn.html?import=1"', 'href="?view=learn&amp;import=1"')
+home = home.replace('href="learn.html?', 'href="?view=learn&amp;')
 home = home.replace('href="racing/index.html"', 'href="#word-racing"')
 home = home.replace('src="learn.html?preview=1" ', '')
 home = home.replace('src="site/assets/listen.jpg"', '')  # Provided by the current theme.

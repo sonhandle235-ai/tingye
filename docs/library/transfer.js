@@ -395,7 +395,7 @@ window.TingTransfer=function({$, $$,icon,esc,notify,sheet,player,current,items,a
     <div class="guideText">
       <p>文档在本机解析，保留提取的文字和你选择的录音。学习页使用设备上的英文语音，不需要账号。</p>
       <p>清除浏览数据、更换浏览器或移动体验版目录后，资料可能不再可见。请先导出 ZIP 文件，之后可从「导入资料」恢复为副本。</p>
-      <p>备份包含课文、录音和学习进度，未加密，请妥善保管。游戏中另行导入的词书和游戏存档独立保存。</p>
+      <p>备份包含课文、录音、学习进度和本课练习，未加密，请妥善保管。原创题库记录和游戏存档另存于当前浏览器，不在备份内。</p>
     </div>
     <button class="manageAction" id="getBackup" ${n?'':'disabled'}>${icon('Download')}导出全部资料<span>ZIP</span></button>
     <button class="manageAction" id="readBackup">${icon('FileUp')}从备份导入${icon('ChevronRight')}</button>
@@ -477,6 +477,16 @@ window.TingTransfer=function({$, $$,icon,esc,notify,sheet,player,current,items,a
         const p=data.progress||{},progress={};
         for(const k of ['visited','line','time'])if(Number.isFinite(p[k])&&p[k]>=0)progress[k]=p[k];
         if(Array.isArray(p.solved))progress.solved=p.solved.filter(s=>typeof s==='string'&&/^(听写|中译英|英译中)\d+$/.test(s)).slice(0,7500);
+        if(p.work&&typeof p.work==='object'){
+          const eligible=TingDrills.eligible({lines});
+          const count=Math.ceil(eligible.length/6);
+          progress.work={};
+          if(Number.isInteger(p.workPart)&&p.workPart>=1&&p.workPart<=count)progress.workPart=p.workPart;
+          for(let n=1;n<=count;n++){
+            if(!Object.hasOwn(p.work,n))continue;
+            progress.work[n]=TingDrills.restore(TingDrills.personal(eligible,n),p.work[n]);
+          }
+        }
         let book;
         const source=data.book;
         if(source&&typeof source.id==='string'&&typeof source.title==='string'&&

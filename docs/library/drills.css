@@ -1,0 +1,153 @@
+/* Six study modes share a single row. The visibility controls wrap below on narrow screens. */
+.studyHead{flex-wrap:wrap;column-gap:12px;row-gap:0}
+.toggles{margin-left:auto}
+#tabs{max-width:100%;gap:clamp(13px,1.65vw,27px)}
+@media(max-width:1180px){
+  #tabs .icon{display:none}
+  #tabs{gap:clamp(12px,2vw,21px)}
+}
+@media(max-width:700px){
+  #tabs{width:100%;padding:0;justify-content:space-between;gap:4px}
+  #tabs button{font-size:clamp(12px,3.55vw,14px);min-width:0}
+}
+@media(max-width:339px){
+  #tabs{gap:2px}
+  #tabs button{font-size:12px;letter-spacing:-.3px}
+}
+#localLesson{font-size:16px;min-width:0;text-overflow:ellipsis}
+#attachLesson{color:var(--p);margin-left:auto}
+.drilling .player{position:relative;top:auto!important;z-index:auto}
+.drilling .studyHead{position:sticky;top:0;z-index:2;background:var(--base)}
+.drilling #study{padding:0;overflow:visible;box-shadow:var(--shadow)}
+.drillArea{--gutter:clamp(18px,3vw,38px);--dFont:17px;overflow-wrap:anywhere}
+.drillArea button,.drillArea summary{touch-action:manipulation}
+.drillArea summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--blue)}
+.drillArea summary::-webkit-details-marker{display:none}
+.drillArea summary:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+.drillIntro{background:var(--pale);border-radius:19px 19px 0 0;border-bottom:1px solid var(--edge)}
+.drillTools,.drillJump,.drillTools label,.related,.dTop,.dTop b,.dType,.drillFoot,.dProgress,.dResult,.dOptions,.available,.placed{display:flex;align-items:center}
+.drillTools{padding:14px var(--gutter) 0;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.drillJump{background:var(--panel);box-shadow:0 0 0 1px var(--edge);border-radius:12px;gap:3px}
+.drillJump button{height:38px}
+.drillJump button:hover{background:var(--tint)}
+.drillTools label{position:relative;justify-content:center;color:var(--blue);font-size:14px;font-weight:620;gap:8px;min-height:38px;white-space:nowrap}
+.drillTools label .icon{width:17px}
+.drillTools label select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.drillTools label:focus-within{outline:3px solid var(--p);outline-offset:3px;border-radius:8px}
+.drillTopic{padding:19px var(--gutter) 21px}
+.drillTopic h2{font-size:23px;font-weight:700;line-height:1.4;letter-spacing:-.5px}
+.drillTopic p{line-height:1.7;font-size:15px;color:var(--body);margin-top:5px}
+.related{flex-wrap:wrap;gap:4px 9px;font-size:13px;color:var(--sub);margin-top:10px}
+.related button,.useLesson{gap:2px;min-height:30px;color:var(--blue);font-weight:600;text-align:left;font-size:13px}
+.related button .icon,.useLesson .icon{width:15px;height:15px}
+.related button:hover,.useLesson:hover{text-decoration:underline}
+.useLesson{margin-top:7px;gap:6px}
+.dList{padding:0 var(--gutter)}
+.dItem{position:relative;padding:22px 0 23px;scroll-margin:64px 0 94px}
+.dItem+.dItem{border-top:1px solid var(--line)}
+.dTop{gap:9px;color:var(--sub);font-size:13px;font-weight:570;margin-bottom:10px;flex-wrap:wrap}
+.dTop>span{color:var(--blue);font-size:13px;background:var(--tint);min-width:31px;height:25px;border-radius:8px;text-align:center;line-height:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.dTop b{margin-left:auto;gap:5px;color:var(--bad)}
+.dTop b .icon{width:16px}
+.right .dTop b,.self .dTop b{color:var(--good)}
+.unanswered .dTop b{color:var(--sub)}
+.original{margin-left:auto}
+.original[open]{flex:1 1 100%;background:var(--input);padding:10px 12px;border-radius:10px;font-size:15px}
+.original p{margin-top:4px}
+.dEnglish,.dCn.lead{font-size:var(--dFont);line-height:1.55;color:var(--ink);font-weight:560}
+.dEnglish del{font-weight:650;text-decoration:underline wavy var(--bad);text-underline-offset:4px;color:var(--bad)}
+.dEnglish .gap{display:inline-block;min-width:3.8em;border-bottom:2px solid var(--p);line-height:1.15}
+.dCn{color:var(--sub);font-size:14px;line-height:1.6;margin-top:5px}
+.dOptions,.available,.placed{gap:9px;flex-wrap:wrap}
+.dOptions{align-items:stretch;margin-top:15px}
+.dOptions button,.available button,.placed button{min-height:43px;padding:8px 15px;background:var(--panel);border-radius:12px;border:1px solid var(--line);font-size:16px;color:var(--body);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.dOptions button{justify-content:flex-start;gap:11px;text-align:left;font-weight:500;min-width:min(124px,100%)}
+.dOptions b{width:23px;height:23px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:12px;color:var(--sub);background:var(--input)}
+.dOptions button[aria-pressed=true]{color:var(--blue);border-color:var(--p);background:var(--tint)}
+.dOptions button[aria-pressed=true] b{color:#fff;background:var(--fill)}
+@media(hover:hover){.dOptions button:hover,.available button:hover:enabled,.placed button:hover{border-color:var(--p);color:var(--blue)}}
+.dType{margin-top:14px;gap:12px;flex-wrap:wrap}
+.dType input,.dType textarea{display:block;min-width:0;font-size:16px;flex:1 0 min(170px,100%);padding:10px 13px;background:var(--input);border:1px solid var(--line);border-radius:12px;color:var(--ink);resize:vertical;scroll-margin:80px 0 120px}
+.dType input{max-width:425px}
+.dType input::placeholder,.dType textarea::placeholder{color:var(--hint);font-size:14px}
+.dType details[open]{flex:1 0 100%}
+.dType details[open] summary{margin-bottom:4px}
+.dType summary,.original summary{padding-block:6px}
+.dType details span{font:15px/1.65 ui-monospace,monospace;letter-spacing:1.1px;white-space:pre-wrap;color:var(--sub)}
+.placed{padding:9px 10px;background:var(--input);border-radius:12px;border:1px dashed var(--edge);min-height:57px;margin:13px 0 9px}
+.placed span{color:var(--hint);font-size:14px}
+.placed button,.available button{padding:7px 11px;min-height:38px;font-size:15px;border-radius:10px}
+.placed button{background:var(--tint);color:var(--blue);border-color:var(--edge)}
+.available button:disabled{opacity:.36;background:var(--input)}
+.readStory{background:var(--input);padding:10px 13px;border-radius:12px;line-height:1.75;margin:6px 0 12px}
+.readStory summary::after{content:"＋";float:right}
+.readStory[open] summary::after{content:"－"}
+.readStory div{margin-top:8px;color:var(--body);font-size:16px}
+.drillFoot{position:sticky;bottom:0;justify-content:flex-end;gap:12px;background:var(--panel);box-shadow:0 -6px 18px #16193106;border-top:1px solid var(--line);min-height:72px;padding:13px var(--gutter) calc(13px + env(safe-area-inset-bottom));border-radius:0 0 19px 19px;flex-wrap:wrap;z-index:1}
+.drillFoot small{color:var(--sub)}
+.dProgress,.drillFoot>.link{margin-right:auto}
+.dProgress{font-size:14px;color:var(--sub);gap:16px}
+.dProgress b{color:var(--blue)}
+.dProgress progress{accent-color:var(--fill);border:none;border-radius:6px;width:clamp(86px,13vw,190px);height:6px;background:var(--line)}
+.dProgress progress::-webkit-progress-bar{background:var(--line);border-radius:6px}
+.dProgress progress::-webkit-progress-value{background:var(--fill);border-radius:6px}
+.dResult{gap:15px;border-bottom:1px solid var(--line);padding:18px var(--gutter);flex-wrap:wrap}
+.dResult h3{font-size:18px}
+.dResult p,.dRetry{font-size:14px;color:var(--sub)}
+.dScore{flex:none;display:flex;align-items:baseline;justify-content:center;width:76px;height:76px;line-height:76px;border-radius:50%;background:radial-gradient(closest-side,var(--panel) 86%,transparent 87%),conic-gradient(var(--fill) var(--score),var(--line) 0);color:var(--blue)}
+.dScore strong{font-size:25px;font-variant-numeric:tabular-nums}
+.dScore small{font-size:11px}
+.dResult button{margin-left:auto;font-size:13px}
+.dRetry{background:var(--tint);padding:10px var(--gutter);color:var(--blue)}
+.dFeedback{background:var(--input);color:var(--body);padding:11px 15px;line-height:1.75;border-radius:13px;margin-top:13px}
+.dFeedback>div{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:baseline}
+.dFeedback span{font-size:13px;color:var(--sub)}
+.dFeedback b{font-size:15px;font-weight:520;white-space:pre-wrap}
+.dFeedback em{font-style:normal;color:var(--good);font-weight:700}
+.dFeedback .link{padding:3px 0;color:var(--p);white-space:normal;text-align:left}
+.dItem.wrong .dFeedback>div:first-child b{color:var(--bad)}
+.dItem.right .dFeedback,.dItem.self .dFeedback{background:var(--goodBg)}
+@media(max-width:700px){
+  .drillArea{--gutter:15px;--dFont:16px}
+  .drillJump button{height:36px;width:31px}
+  .drillJump{gap:0}
+  .drillTools{gap:6px;padding:11px var(--gutter) 0}
+  .drillTools label{min-height:36px;gap:3px;font-size:13px}
+  .drillTools label .icon{width:14px}
+  .drillJump label .icon:first-child{display:none}
+  .drillTopic{padding-block:14px}
+  .drillTopic h2{font-size:19px}
+  .drillTopic p{font-size:14px}
+  .dItem{padding-block:17px}
+  .dOptions{gap:7px;margin-top:11px}
+  .dOptions button{min-width:0;padding:8px;gap:6px;flex-grow:1;font-size:15px;justify-content:center}
+  .dOptions b{width:20px;height:20px}
+  .dType{gap:9px}
+  .dOptions button span{min-width:0}
+  .drillFoot{min-height:62px;gap:7px;padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+  .drillFoot :is(.link,.primary,.ghost){min-height:41px;font-size:13px;padding-inline:11px;gap:4px}
+  .drillFoot>.link{padding-inline:1px}
+  .drillFoot .icon{width:16px}
+  .dProgress{gap:10px;font-size:13px}
+  .dResult{gap:9px}
+  .dResult h3{font-size:16px}
+  .dResult p{font-size:12px}
+  .dScore{height:58px;width:58px;line-height:58px}
+  .dScore strong{font-size:20px}
+  .dFeedback>div{grid-template-columns:57px 1fr;gap:6px}
+  .dFeedback{padding:10px}
+}
+@media(max-width:510px){.drillFoot small{display:none}.dProgress progress{width:60px}.dResult button{margin-left:0}}
+@media(max-width:389px){
+  .drillArea{--gutter:11px}
+  .drillTools label .icon:first-child,.drillFoot button .icon{display:none}
+  .drillJump button{width:27px}
+  .drillTools label{font-size:12px}
+  .drillFoot .primary,.drillFoot .ghost{padding-inline:8px}
+  .dProgress progress{width:40px}
+}
+@media(max-height:500px){.drilling .studyHead,.drillFoot{position:static}}
+
+.dWhy{margin-top:9px;padding-block:9px;color:var(--body);font-size:14px;border-top:1px solid var(--edge)}
+.dWhy strong{font-weight:650;color:var(--blue)}
+body:has(.drilling) #toast{bottom:calc(79px + env(safe-area-inset-bottom))}

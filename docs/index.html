@@ -13,7 +13,7 @@
 <title>听页 Tingye · 把听懂的英语说出来</title>
 <meta name="description" content="用自己的英语资料练习逐句精听、听写和互译。在单词飞车里复习生词，带着陪练指令练习真实对话。">
 <link rel="icon" href="site/assets/logo.svg">
-<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/site.css?v=practice1">
 <script defer src="site/site.js"></script>
 <link rel="stylesheet" href="site/theme.css">
 <link rel="stylesheet" href="site/racing.css">
@@ -59,6 +59,10 @@
 </section>
 <section id="guide" class="section" data-nav="学习流程">
 <div class="title"><small>01 / 学习流程</small><h2>学完一课，接下来怎么练？</h2><p>在手机或电脑上，跟着「公园野餐」练一遍。</p></div>
+<div class="practiceLinks" aria-label="原创练习">
+<a href="learn.html?mode=workbook&amp;unit=1">一课一练 <small>72 组</small><svg><use href="#arrow"/></svg></a>
+<a href="learn.html?mode=grammar">语法专项 <small>115 单元</small><svg><use href="#arrow"/></svg></a>
+</div>
 <div class="workflow wrap">
 <div class="steps">
 <button aria-pressed="true"><b>01</b><span>听清每一句<em>点一句就从这里听。关掉翻译，调慢语速，听不清的地方开「单句循环」。</em></span></button>
@@ -87,7 +91,7 @@
 <div class="title"><small>03 / 学习复盘</small><h2>明天练什么？看看今天卡在哪</h2></div>
 <div class="wrap pairs">
 <article><div class="paperArt"><div class="sheet"><strong>Unit 1 · am / is / are</strong><p>1. She <s>are</s> <b>is</b> a student.</p><p>2. They <b>are</b> at home.</p><p>3. I <b>am</b> ready.</p><em>主语是 she 时，用 is。</em></div><div class="mini">✓</div></div>
-<h3>把错题变成下一组练习</h3><p>把听写或互译中做错的句子整理出来，和下面的指令一起发给 AI 助手，针对容易出错的地方加练。</p>
+<h3>把错题变成下一组练习</h3><p>在「一课一练」或「语法专项」里提交批改，点「再练错题」单独订正。还可以保存批改图，配合下方指令继续练习。</p>
 <p hidden id="reviewPrompt">请对照我上传的学习记录，区分错题和未答题，找出反复出错的知识点，换场景出 20 道综合练习。一次只出一题，等我回答后再评分并解释。结束时总结掌握情况，给出下一步复习计划。</p>
 <button class="textlink" data-copy="reviewPrompt"><svg><use href="#copy"/></svg>复制强化训练指令</button></article>
 <article><div class="noteArt"><div class="sheet"><strong>口语复盘 <span>· 野餐</span></strong><p>我的表达　 two bread</p><p>自然表达　 <b>two slices of bread</b></p><p>下次试试　 换一种食物练习</p></div><svg class="gem" viewBox="0 0 60 72"><path fill="#7553d2" d="M37 2 54 30 45 66 23 70 5 48 11 24Z"/><path fill="#bd9aff" d="M37 2 23 37 11 24Z"/><path fill="#5235ad" d="M23 37 45 66 54 30Z"/><path fill="#9f77ff" d="M23 37 23 70 45 66Z"/></svg></div>

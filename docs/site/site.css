@@ -253,3 +253,17 @@ h3{font-size:21px}.sheet{width:80%}.sheet p,.sheet em{font-size:12px}.sheet stro
   .caption{margin-inline:0}
   .textlink{gap:3px;font-size:14px}
 }
+
+/* Direct access to practice without changing the four-step demo. */
+.practiceLinks{display:flex;align-items:center;justify-content:center;gap:14px;margin:-22px auto 30px}
+.practiceLinks a{display:flex;align-items:center;gap:10px;border:1px solid var(--line);color:var(--p);border-radius:14px;font-weight:650;background:var(--pale);padding:11px 18px}
+.practiceLinks a:hover{border-color:var(--p)}
+.practiceLinks small{font-size:13px;color:var(--soft);font-weight:450}
+.practiceLinks svg{width:16px;height:16px}
+@media(max-width:600px){
+  .practiceLinks{gap:8px;margin:-6px auto 22px}
+  .practiceLinks a{padding:10px;font-size:14px;gap:7px;white-space:nowrap}
+  .practiceLinks small{font-size:12px}
+  .practiceLinks svg{width:13px}
+}
+@media(max-width:355px){.practiceLinks svg{display:none}}

@@ -1,0 +1,22 @@
+# Browser backups and the local single-file build
+*.tingye.zip
+/听页-双击体验.html
+.DS_Store
+
+# Keep private study materials out of the published website
+/个人资料*/
+/docs/个人资料*/
+*.pdf
+/audio/
+/covers/
+/translations.js
+/lessons.js
+/lessons-book*.js
+/workbook/book*.js
+/workbook/pages/
+/workbook/keys/
+/workbook/questions/
+/explanations/
+/figures/
+/grammar.js
+/grammar-notes.js
